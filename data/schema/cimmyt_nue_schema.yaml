@@ -1,0 +1,257 @@
+treatment_derived:
+- n_rate_kg_ha
+- n_at_planting_kg_ha
+- n_at_tillering_kg_ha
+- n_ref
+variables:
+- name: yield_t_ha
+  role: outcome
+  required: true
+  kind: numeric
+  aliases:
+  - yield
+  - grain_yield
+  - yield_tha
+  - yield_t_ha
+  - gy
+  - yield_kg_ha
+  - grainyield
+  - rice_yield
+  - yld
+  description: Rice grain yield (t/ha). kg/ha is auto-converted.
+- name: n_rate_kg_ha
+  role: treatment
+  required: true
+  kind: numeric
+  aliases:
+  - n_rate
+  - total_n
+  - n_total
+  - nitrogen
+  - n_kg_ha
+  - n_applied
+  - totaln
+  - n_rate_kg_ha
+  - nitrogen_kg_ha
+  - n_dose
+  description: Total applied nitrogen (kg/ha) - the treatment variable.
+- name: region
+  role: strata
+  required: true
+  kind: categorical
+  aliases:
+  - region
+  - domain
+  - zone
+  - state
+  - agro_region
+  - region_name
+  - district
+  - site
+  description: Geographic stratum used for stratification and transfer tests.
+- name: variety_type
+  role: strata
+  required: false
+  kind: categorical
+  aliases:
+  - variety_type
+  - variety
+  - var_type
+  - cultivar_type
+  - varietytype
+  - variety_group
+  - seed_type
+  description: Hybrid / improved / local variety class.
+- name: n_at_planting_kg_ha
+  role: treatment_component
+  required: false
+  kind: numeric
+  aliases:
+  - n_basal
+  - n_at_planting
+  - n_planting
+  - basal_n
+  - n_basal_kg_ha
+  description: N applied at/just before transplanting.
+- name: n_at_tillering_kg_ha
+  role: treatment_component
+  required: false
+  kind: numeric
+  aliases:
+  - n_tillering
+  - n_at_tillering
+  - tillering_n
+  - n_topdress1
+  description: N applied at tillering (first top-dressing).
+- name: n_splits
+  role: confounder
+  required: false
+  kind: numeric
+  aliases:
+  - n_splits
+  - splits
+  - n_split
+  - num_splits
+  - nsplit
+  - number_of_splits
+  description: Number of N split applications.
+- name: p_rate_kg_ha
+  role: confounder
+  required: false
+  kind: numeric
+  aliases:
+  - p_rate
+  - p2o5
+  - phosphorus
+  - p_kg_ha
+  - total_p
+  description: ''
+- name: k_rate_kg_ha
+  role: confounder
+  required: false
+  kind: numeric
+  aliases:
+  - k_rate
+  - k2o
+  - potassium
+  - k_kg_ha
+  - total_k
+  description: ''
+- name: zn_applied
+  role: confounder
+  required: false
+  kind: numeric
+  aliases:
+  - zn
+  - zinc
+  - zn_applied
+  - zn_kg_ha
+  description: ''
+- name: irrigation_count
+  role: confounder
+  required: false
+  kind: numeric
+  aliases:
+  - irrigation
+  - irrigation_count
+  - n_irrigation
+  - num_irrigation
+  - irrig_number
+  - irrigations
+  description: ''
+- name: transplanting_doy
+  role: confounder
+  required: false
+  kind: numeric
+  aliases:
+  - transplanting_date
+  - tpdate
+  - transplant_doy
+  - sowing_doy
+  - transplanting_doy
+  - tp_doy
+  - sowing_date
+  description: Transplanting date as day-of-year.
+- name: rainfall_mm
+  role: confounder
+  required: false
+  kind: numeric
+  aliases:
+  - rainfall
+  - precip
+  - chirps
+  - rain_mm
+  - rainfall_mm
+  - seasonal_rainfall
+  - total_rainfall
+  description: ''
+- name: soil_ph
+  role: confounder
+  required: false
+  kind: numeric
+  aliases:
+  - ph
+  - soil_ph
+  - phh2o
+  - ph_h2o
+  description: ''
+- name: soil_oc
+  role: confounder
+  required: false
+  kind: numeric
+  aliases:
+  - soc
+  - organic_carbon
+  - soil_oc
+  - oc
+  - orgc
+  description: ''
+- name: soil_sand
+  role: confounder
+  required: false
+  kind: numeric
+  aliases:
+  - sand
+  - soil_sand
+  - sand_pct
+  description: ''
+- name: soil_clay
+  role: confounder
+  required: false
+  kind: numeric
+  aliases:
+  - clay
+  - soil_clay
+  - clay_pct
+  description: ''
+- name: soil_cec
+  role: confounder
+  required: false
+  kind: numeric
+  aliases:
+  - cec
+  - soil_cec
+  description: ''
+- name: soil_n
+  role: confounder
+  required: false
+  kind: numeric
+  aliases:
+  - soil_n
+  - nitrogen_soil
+  - total_soil_n
+  description: ''
+- name: field_size_ha
+  role: confounder
+  required: false
+  kind: numeric
+  aliases:
+  - field_size
+  - plot_size
+  - area_ha
+  - field_size_ha
+  - area
+  description: ''
+- name: year
+  role: strata
+  required: false
+  kind: categorical
+  aliases:
+  - year
+  - season_year
+  - harvest_year
+  - yr
+  description: ''
+- name: field_id
+  role: id
+  required: false
+  kind: numeric
+  aliases:
+  - id
+  - field_id
+  - plot_id
+  - hhid
+  - farmer_id
+  - uid
+  - index
+  description: ''

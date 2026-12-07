@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRISP-N — Certified Maximum Safe Reduction</title>
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<header>
+  <div class="wrap head">
+    <div class="brand">
+      <span class="mark">N</span>
+      <div>
+        <h1>CRISP-N</h1>
+        <p class="tag">Certified maximum safe reduction of granular urea in rice</p>
+      </div>
+    </div>
+    <div id="provenance" class="prov" aria-live="polite">
+      <span class="chip chip-wait">checking model…</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap grid">
+  <!-- ------------------------------------------------ input -->
+  <section class="card" aria-labelledby="h-field">
+    <h2 id="h-field">Field</h2>
+    <p class="hint">Leave a box empty and the regional median is used instead. A
+      missing soil test is modelled as missing, not as average — so supplying
+      more measurements usually earns a deeper certificate.</p>
+
+    <form id="form" novalidate>
+      <div class="row">
+        <label>Region
+          <select name="region" id="region" required></select>
+        </label>
+        <label>Variety
+          <select name="variety_type">
+            <option value="improved">Improved</option>
+            <option value="hybrid">Hybrid</option>
+            <option value="local">Local</option>
+          </select>
+        </label>
+      </div>
+
+      <label class="full">Nitrogen currently applied
+        <span class="unit">kg N / ha</span>
+        <input type="number" name="n_rate_kg_ha" id="nrate" value="160" min="1" max="499" step="1" required>
+      </label>
+
+      <fieldset>
+        <legend>Soil</legend>
+        <div class="row3">
+          <label>pH<input type="number" name="soil_ph" step="0.1" placeholder="—"></label>
+          <label>Organic C <span class="unit">%</span><input type="number" name="soil_oc" step="0.01" placeholder="—"></label>
+          <label>CEC<input type="number" name="soil_cec" step="0.1" placeholder="—"></label>
+        </div>
+        <div class="row3">
+          <label>Sand <span class="unit">%</span><input type="number" name="soil_sand" step="1" placeholder="—"></label>
+          <label>Clay <span class="unit">%</span><input type="number" name="soil_clay" step="1" placeholder="—"></label>
+          <label>Soil N<input type="number" name="soil_n" step="0.1" placeholder="—"></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Season &amp; management</legend>
+        <div class="row3">
+          <label>Rainfall <span class="unit">mm</span><input type="number" name="rainfall_mm" step="10" placeholder="—"></label>
+          <label>Irrigations<input type="number" name="irrigation_count" step="1" placeholder="—"></label>
+          <label>N splits<input type="number" name="n_splits" min="1" max="6" step="1" placeholder="—"></label>
+        </div>
+        <div class="row3">
+          <label>P<sub>2</sub>O<sub>5</sub> <span class="unit">kg/ha</span><input type="number" name="p_rate_kg_ha" step="1" placeholder="—"></label>
+          <label>K<sub>2</sub>O <span class="unit">kg/ha</span><input type="number" name="k_rate_kg_ha" step="1" placeholder="—"></label>
+          <label>Field size <span class="unit">ha</span><input type="number" name="field_size_ha" step="0.1" placeholder="—"></label>
+        </div>
+        <div class="row3">
+          <label>Transplant day-of-year<input type="number" name="transplanting_doy" min="1" max="366" step="1" placeholder="—"></label>
+          <label>Zinc applied
+            <select name="zn_applied"><option value="">—</option><option value="1">Yes</option><option value="0">No</option></select>
+          </label>
+          <label>Year<input type="number" name="year" min="2000" max="2035" step="1" placeholder="—"></label>
+        </div>
+      </fieldset>
+
+      <button type="submit" id="go">Request certificate</button>
+      <p id="formerr" class="err" role="alert" hidden></p>
+    </form>
+  </section>
+
+  <!-- ------------------------------------------------ output -->
+  <section class="card" aria-labelledby="h-cert" aria-live="polite">
+    <h2 id="h-cert">Certificate</h2>
+    <div id="empty" class="empty">
+      <p>Enter a field and request a certificate.</p>
+      <p class="hint">You will get the largest urea cut whose upper confidence
+        bound on yield loss stays inside the tolerance — or an explicit refusal.</p>
+    </div>
+
+    <div id="out" hidden>
+      <div class="verdict">
+        <div class="big"><span id="cmsr">—</span><small>%</small></div>
+        <div class="vmeta">
+          <p id="verdictline" class="vline"></p>
+          <p id="tierline" class="hint"></p>
+        </div>
+      </div>
+
+      <dl class="kv">
+        <div><dt>Urea withdrawn</dt><dd><span id="nout">—</span> kg N/ha</dd></div>
+        <div><dt>Urea retained</dt><dd><span id="nkeep">—</span> kg N/ha</dd></div>
+        <div><dt>Predicted yield</dt><dd><span id="yhat">—</span> t/ha</dd></div>
+        <div><dt>Confidence</dt><dd><span id="conf">—</span></dd></div>
+      </dl>
+
+      <h3>Dose ladder</h3>
+      <p class="hint">Each rung is tested at a Bonferroni-corrected level, so the
+        whole ladder holds simultaneously. Bounds are forced to increase with
+        dose, which is why the certified set is a prefix.</p>
+      <div id="ladder" class="ladder"></div>
+
+      <h3>Nano-urea substitution</h3>
+      <p class="hint">The model certifies the granular cut only. The nano-urea
+        contribution is a bounded scenario taken from trial meta-analysis, never
+        an estimate from this data.</p>
+      <div id="nano" class="nano"></div>
+
+      <div id="warnbox" hidden>
+        <h3>Caveats</h3>
+        <ul id="warnings" class="warn"></ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<section class="wrap">
+  <div class="card">
+    <h2>Validation</h2>
+    <p class="hint">Loaded from the last pipeline run. Coverage and false-certification
+      figures come from the semi-synthetic benchmark, the only setting where the
+      true per-field effect is known.</p>
+    <div id="validation" class="vgrid"><span class="chip chip-wait">loading…</span></div>
+  </div>
+</section>
+
+<footer class="wrap">
+  <p>CRISP-N is a research prototype. It is not an agronomic advisory service, and
+     a certificate is a statement about a class of fields at a stated confidence
+     level, not a guarantee about any single harvest.
+     <a href="/docs">API documentation</a></p>
+</footer>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

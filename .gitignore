@@ -1,0 +1,30 @@
+# Survey data is never committed - see data/README.md for how to obtain it
+data/raw/*
+!data/raw/.gitkeep
+
+# Run outputs
+artifacts/*
+artifacts_full/*
+!artifacts/.gitkeep
+*.joblib
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
