@@ -4,9 +4,10 @@
 The browser page is only worth publishing if it is the same certifier, so this
 re-implements the exported format's inference path in plain Python - no pandas,
 no sklearn, no LightGBM - and compares it field by field against the real
-`CMSRCertifier.certify`. Any divergence in CMSR is a hard failure. The yield denominator is allowed
-1e-4 t/ha - a tenth of a gram per hectare, far below the precision of the
-quantity itself - because exported thresholds are rounded for file size.
+`CMSRCertifier.certify`. Any divergence in CMSR is a hard failure. The yield
+denominator is allowed 1e-4 t/ha - a tenth of a gram per hectare, far below
+the precision of the quantity itself - because exported thresholds are rounded
+for file size.
 
 This same algorithm is what `app.js` implements in the published page, so a pass
 here is the evidence that the link serves real certificates.
@@ -25,8 +26,8 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from crispn.data import schema as sch      # noqa: E402
-from crispn.data.loader import load        # noqa: E402
+from crispn.data import schema as sch  # noqa: E402
+from crispn.data.loader import load  # noqa: E402
 
 
 # ----------------------------------------------------------- pure-python side

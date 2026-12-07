@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+/* One accent (certified green), one alarm (over-tolerance clay), neutral ink
+   on paper for everything else. Declared as theme tokens so Tailwind utilities
+   like bg-surface and text-ink work directly. */
+@theme {
+  --color-canvas: #f6f8f6;
+  --color-surface: #ffffff;
+  --color-sunken: #eef2ef;
+  --color-line: #dde4df;
+  --color-ink: #14201a;
+  --color-ink-2: #53655a;
+  --color-ink-3: #7d8e84;
+  --color-accent: #157f54;
+  --color-accent-soft: #d6ede1;
+  --color-warn: #a4720c;
+  --color-bad: #b4503a;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.dark {
+  --color-canvas: #0f1311;
+  --color-surface: #161b18;
+  --color-sunken: #1d241f;
+  --color-line: #2a332c;
+  --color-ink: #e8efe9;
+  --color-ink-2: #9fb0a4;
+  --color-ink-3: #6f8275;
+  --color-accent: #5fd39a;
+  --color-accent-soft: #1e3a2c;
+  --color-warn: #e0b341;
+  --color-bad: #e2725b;
+}
+
+html, body, #root { height: 100%; }
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
+.tnum { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

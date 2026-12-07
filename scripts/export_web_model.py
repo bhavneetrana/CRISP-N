@@ -27,12 +27,11 @@ import sys
 from pathlib import Path
 
 import joblib
-import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from crispn.config import NanoUreaEvidence   # noqa: E402
-from crispn.data import schema as sch        # noqa: E402
+from crispn.config import NanoUreaEvidence  # noqa: E402
+from crispn.data import schema as sch  # noqa: E402
 
 
 def export_design(spec) -> dict:
@@ -47,6 +46,48 @@ def export_design(spec) -> dict:
     }
 
 
+class _TreeArrays:
+    """Accumulator for one flattened tree.
+
+    Kept as an explicit object rather than closed-over lists: a nested function
+    capturing loop variables is the classic late-binding trap, and a linter is
+    right to flag it even where the call happens inside the same iteration.
+    """
+
+    def __init__(self) -> None:
+        self.feat: list[int] = []
+        self.thr: list[float] = []
+        self.left: list[int] = []
+        self.right: list[int] = []
+        self.leaf: list[float] = []
+
+    def walk(self, node: dict) -> int:
+        if "leaf_value" in node:
+            self.leaf.append(float(node["leaf_value"]))
+            return -len(self.leaf)                 # leaf k -> -(k+1)
+        if node.get("decision_type", "<=") != "<=":
+            raise ValueError(
+                f"unsupported split type {node.get('decision_type')!r}; "
+                "the browser evaluator only implements numerical <= splits")
+        i = len(self.feat)
+        self.feat.append(int(node["split_feature"]))
+        self.thr.append(float(node["threshold"]))
+        self.left.append(0)
+        self.right.append(0)
+        self.left[i] = self.walk(node["left_child"])
+        self.right[i] = self.walk(node["right_child"])
+        return i
+
+    def as_dict(self, root: int) -> dict:
+        return {
+            "f": self.feat,
+            "t": [round(x, 10) for x in self.thr],
+            "l": self.left, "r": self.right,
+            "v": [round(x, 10) for x in self.leaf],
+            "root": root,
+        }
+
+
 def export_gbm(booster) -> dict:
     """LightGBM booster as flat arrays.
 
@@ -59,37 +100,8 @@ def export_gbm(booster) -> dict:
     dumped = booster.dump_model()
     trees = []
     for info in dumped["tree_info"]:
-        feat: list[int] = []
-        thr: list[float] = []
-        left: list[int] = []
-        right: list[int] = []
-        leaf: list[float] = []
-
-        def walk(node) -> int:
-            if "leaf_value" in node:
-                leaf.append(float(node["leaf_value"]))
-                return -len(leaf)                 # leaf k -> -(k+1)
-            if node.get("decision_type", "<=") != "<=":
-                raise ValueError(
-                    f"unsupported split type {node.get('decision_type')!r}; "
-                    "the browser evaluator only implements numerical <= splits")
-            i = len(feat)
-            feat.append(int(node["split_feature"]))
-            thr.append(float(node["threshold"]))
-            left.append(0)
-            right.append(0)
-            left[i] = walk(node["left_child"])
-            right[i] = walk(node["right_child"])
-            return i
-
-        root = walk(info["tree_structure"])
-        trees.append({
-            "f": feat,
-            "t": [round(x, 10) for x in thr],
-            "l": left, "r": right,
-            "v": [round(x, 10) for x in leaf],
-            "root": root,
-        })
+        acc = _TreeArrays()
+        trees.append(acc.as_dict(acc.walk(info["tree_structure"])))
     return {"trees": trees}
 
 
