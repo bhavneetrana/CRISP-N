@@ -112,8 +112,8 @@ CMSR(x) = max { d in D : U_d(x) / yhat(x) <= tolerance }
 D       = {0.10, 0.20, 0.25, 0.30, 0.40, 0.50}
 ```
 
-**Simultaneous validity.** Doses × classes tests are run — typically around 37.
-Testing each at `alpha` would let the family-wise error reach `37·alpha`, so
+**Simultaneous validity.** Doses × classes tests are run — 30 in the reference run.
+Testing each at `alpha` would let the family-wise error reach `30·alpha`, so
 each is evaluated at `alpha / n_tests`. By a union bound the complete
 recommendation table holds simultaneously at `1 - alpha`. The certificate is a
 statement about the whole table, not one cell of it. The cost is a wider bound,

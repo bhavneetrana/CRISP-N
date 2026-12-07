@@ -14,8 +14,8 @@ coverage and false certification are *measurable* rather than assumed. Run with
 `--data real` to apply the same pipeline to the CIMMYT survey; the structure of
 every table is identical, minus the ground-truth columns.
 
-Tolerance 5%, confidence 90%, simultaneous across **37 tests** (6 doses × the
-classes discovered at each).
+Tolerance 5%, confidence 90%, simultaneous across **30 tests** (6 doses × the
+4-6 classes discovered at each).
 
 ---
 
@@ -81,7 +81,7 @@ roughly a one-in-nine chance of exceeding 5%, and that is the number to quote
 to a farmer rather than the class figure.
 
 Coverage itself is 100% at every dose, comfortably above nominal, for three
-compounding reasons: the union bound over 37 tests, the Student-t bound on DR
+compounding reasons: the union bound over 30 tests, the Student-t bound on DR
 scores, and the fact that a bound calibrated to cover a *pseudo-outcome* is
 conservative for the smoother conditional mean underneath it.
 

@@ -40,3 +40,9 @@ target-version = "py310"
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B"]
 ignore = ["E741", "B008"]
+
+[tool.ruff.lint.per-file-ignores]
+# The report generator is mostly prose held in string literals. Wrapping those
+# at 90 columns would break sentences at arbitrary points and make the text
+# harder to edit than the line length saves.
+"scripts/build_report.py" = ["E501"]

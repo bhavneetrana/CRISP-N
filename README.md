@@ -20,9 +20,13 @@ panel is one click away under **Show the science**.
 
 ---
 
+**Full write-up:** [docs/CRISP-N_Project_Report.pdf](docs/CRISP-N_Project_Report.pdf) —
+prior research, contributions, concepts, technologies, results and limitations in one
+document, regenerated from the committed results by `scripts/build_report.py`.
+
 ## Results
 
-One run, 31,483 fields, tolerance 5%, 90% confidence simultaneous across 37 tests.
+One run, 31,483 fields, tolerance 5%, 90% confidence simultaneous across 30 tests.
 Full tables in **[docs/RESULTS.md](docs/RESULTS.md)**.
 
 | | |
@@ -90,7 +94,7 @@ Columns resolve by alias — no renaming. See **[data/README.md](data/README.md)
 | `web/` | React + TypeScript + Tailwind front end (Vite) |
 | `data/` | dataset provenance, card and schema — **no survey data committed** |
 | `results/` | a committed reference run: CSVs, `report.json`, decision rules, 7 figures |
-| `docs/` | method, novelty, results, paper outline, deployment |
+| `docs/` | method, novelty, results, paper outline, deployment, and a 15-page project report PDF |
 | `tests/` | 76 tests, 89% coverage |
 
 ## How it works

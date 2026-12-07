@@ -12,7 +12,7 @@ python scripts/make_figures.py --artifacts results --out results/figures
 |---|---|
 | Data | semi-synthetic benchmark, 31,483 fields, 6 regions, seed 20261207 |
 | Learner | DragonNet |
-| Tolerance / confidence | 5% / 90%, simultaneous across 37 tests |
+| Tolerance / confidence | 5% / 90%, simultaneous across 30 tests |
 | Runtime | 808 s on 2 CPU cores |
 
 The benchmark is used because it is the only setting where the true per-field

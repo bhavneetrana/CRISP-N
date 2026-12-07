@@ -57,8 +57,9 @@ than an artefact of which rung happened to be estimated low.
 ### 2. Simultaneous validity over the whole table
 `CertificationConfig.per_dose_alpha`, `fit_subgroups(n_tests=…)`
 
-Six doses times roughly six classes is about 37 hypothesis tests. Testing each
-at `alpha` lets the family-wise error reach `37·alpha`. Each is therefore
+Six doses times four-to-six classes is 30 hypothesis tests in the reference run.
+Testing each
+at `alpha` lets the family-wise error reach `30·alpha`. Each is therefore
 evaluated at `alpha / n_tests`, so by a union bound the complete recommendation
 table holds simultaneously at `1 - alpha`. This matters practically: a user who
 reads the table and picks the deepest certified row has not invalidated the

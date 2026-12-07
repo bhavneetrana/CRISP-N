@@ -4,6 +4,7 @@ Four documents, in the order they are usually wanted.
 
 | Document | Answers |
 |---|---|
+| **[CRISP-N_Project_Report.pdf](CRISP-N_Project_Report.pdf)** | The whole project in one 15-page PDF: what it does, what research came before, what is new, which concepts and technologies it uses, results and limitations. Built by `scripts/build_report.py` from the committed results, so it cannot drift. |
 | **[INNOVATION.md](INNOVATION.md)** | What is new here, what existed before, and the five contributions — with citations. Start here for a viva or a reviewer. |
 | **[METHODOLOGY.md](METHODOLOGY.md)** | How the certificate is built, step by step, and every assumption it rests on. |
 | **[RESULTS.md](RESULTS.md)** | Every measured number, including the inconvenient ones, and where each table comes from. |
