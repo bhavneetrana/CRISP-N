@@ -1,6 +1,17 @@
 import type { WebModel } from "../lib/types";
 import { Card, Stat } from "./ui";
 
+/**
+ * The run these validation figures were measured on.
+ *
+ * They are fixed numbers from `results/report.json`, while the chips and the
+ * model card below describe whichever model is actually loaded. Those two can
+ * drift apart -- and did: a model trained on 26,000 fields was once served
+ * under a heading that announced the 31,483-field reference run. The panel now
+ * compares the two and says so rather than mislabelling the numbers.
+ */
+const REFERENCE = { rows: 31483, tests: 30, tolerance: 0.05, alpha: 0.1 };
+
 /** Measured on the benchmark, the only setting where the truth is known. */
 const VALIDATION = [
   { label: "Fields certified", value: "81.7%", note: "mean cut 16.1%, releasing 23.5 kg N/ha", tone: "good" as const },
@@ -14,17 +25,29 @@ const VALIDATION = [
 export function EvidencePanel({ model }: { model: WebModel }) {
   const p = model.provenance;
   const c = model.certification;
+  const matchesReference =
+    p.rows === REFERENCE.rows && c.union_bound_tests === REFERENCE.tests;
+
   return (
     <div className="space-y-5">
       <Card
         title="How it was validated"
-        hint={`From the committed reference run: ${p.rows.toLocaleString()} fields across ${p.regions.length} regions, tolerance ${(100 * c.tolerance).toFixed(0)}%, ${(100 * (1 - c.alpha)).toFixed(0)}% confidence simultaneous across ${c.union_bound_tests} tests.`}
+        hint={`Measured on the committed reference run: ${REFERENCE.rows.toLocaleString()} fields across 6 regions, tolerance ${(100 * REFERENCE.tolerance).toFixed(0)}%, ${(100 * (1 - REFERENCE.alpha)).toFixed(0)}% confidence simultaneous across ${REFERENCE.tests} tests.`}
       >
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {VALIDATION.map((v) => (
             <Stat key={v.label} {...v} />
           ))}
         </div>
+        {!matchesReference && (
+          <p className="mt-4 rounded-xl border border-warn/40 bg-warn/10 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-warn">
+            <strong>These figures are not from the model you are using.</strong> They were
+            measured on a run of {REFERENCE.rows.toLocaleString()} fields with{" "}
+            {REFERENCE.tests} simultaneous tests; the loaded model has{" "}
+            {p.rows.toLocaleString()} fields and {c.union_bound_tests} tests. Treat them as
+            indicative of the method, not of this model.
+          </p>
+        )}
       </Card>
 
       <Card title="What this model is">
