@@ -13,8 +13,8 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt   # noqa: E402
-import pandas as pd               # noqa: E402
+import matplotlib.pyplot as plt  # noqa: E402
+import pandas as pd  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
@@ -44,7 +44,7 @@ def frontier(d: Path, out: Path) -> str | None:
     labels = ["none" if c == 0 else f"{int(100*c)}%" for c in df["cmsr"]]
     colors = [MUTED if c == 0 else GOOD for c in df["cmsr"]]
     ax.bar(labels, 100 * df["share"], color=colors, width=.68)
-    for x, v in zip(labels, 100 * df["share"]):
+    for x, v in zip(labels, 100 * df["share"], strict=False):
         ax.text(x, v + 1.1, f"{v:.1f}%", ha="center", fontsize=8)
     ax.set_xlabel("certified maximum safe reduction")
     ax.set_ylabel("share of fields (%)")
@@ -84,7 +84,7 @@ def width_ratio(d: Path, out: Path) -> str | None:
     fig, ax = plt.subplots(figsize=(5.2, 3.0))
     x = 100 * df["dose"]
     ax.bar(x, df["width_ratio"], width=3.4, color=BAD, alpha=.85)
-    for xi, v in zip(x, df["width_ratio"]):
+    for xi, v in zip(x, df["width_ratio"], strict=False):
         ax.text(xi, v + .3, f"{v:.1f}x", ha="center", fontsize=8)
     ax.axhline(1.0, color=GOOD, lw=1.2)
     ax.set_xlabel("granular urea withdrawn (%)")

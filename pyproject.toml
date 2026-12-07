@@ -30,6 +30,7 @@ where = ["src"]
 testpaths = ["tests"]
 pythonpath = ["src"]
 addopts = "-q"
+markers = ["slow: end-to-end runs that fit models"]
 
 [tool.ruff]
 line-length = 90

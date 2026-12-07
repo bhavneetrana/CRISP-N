@@ -20,6 +20,7 @@ from __future__ import annotations
 import logging
 import os
 import sys
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Literal
 
@@ -42,13 +43,22 @@ MODEL_PATH = Path(os.environ.get("CRISPN_MODEL",
                                  ROOT / "artifacts" / "crispn_model.joblib"))
 ARTIFACT_DIR = Path(os.environ.get("CRISPN_ARTIFACTS", ROOT / "artifacts"))
 
+STATE: dict[str, Any] = {"bundle": None, "error": None}
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    logging.basicConfig(level=logging.INFO)
+    _load_model()
+    yield
+
+
 app = FastAPI(
     title="CRISP-N",
     description="Certified Maximum Safe Reduction of granular urea in rice.",
     version="1.0.0",
+    lifespan=lifespan,
 )
-
-STATE: dict[str, Any] = {"bundle": None, "error": None}
 
 
 def _load_model() -> None:
@@ -66,12 +76,6 @@ def _load_model() -> None:
     except Exception as exc:                     # noqa: BLE001
         STATE["error"] = f"Failed to load {MODEL_PATH}: {exc}"
         log.exception("model load failed")
-
-
-@app.on_event("startup")
-def startup() -> None:
-    logging.basicConfig(level=logging.INFO)
-    _load_model()
 
 
 # --------------------------------------------------------------------- models

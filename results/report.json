@@ -1,0 +1,588 @@
+{
+  "options": {
+    "prefer": "auto",
+    "learner": "dragonnet",
+    "focal_dose": "0.25",
+    "seed": "0",
+    "compare_learners": "True",
+    "leave_one_region_out": "True",
+    "confounding_sweep": [
+      0.0,
+      0.3,
+      0.6
+    ],
+    "n_fields": "None",
+    "outdir": "artifacts_v2",
+    "quick": "False"
+  },
+  "data": {
+    "source": "synthetic",
+    "rows": 31483,
+    "regions": 6,
+    "confounders": [
+      "n_splits",
+      "p_rate_kg_ha",
+      "k_rate_kg_ha",
+      "zn_applied",
+      "irrigation_count",
+      "transplanting_doy",
+      "rainfall_mm",
+      "soil_ph",
+      "soil_oc",
+      "soil_sand",
+      "soil_clay",
+      "soil_cec",
+      "soil_n",
+      "field_size_ha"
+    ],
+    "has_oracle": true,
+    "notes": [
+      "semi-synthetic benchmark, seed=20261207, Mitscherlich response with ground-truth effects"
+    ]
+  },
+  "learner_comparison": [
+    {
+      "learner": "s_learner",
+      "ate_hat": 0.20778575390333096,
+      "ate_true": 0.23932099493254444,
+      "ate_bias": -0.031535241029213484,
+      "pehe": 0.10961539695240745,
+      "spearman": 0.6720113781824748,
+      "rate": 0.06307131325762862,
+      "seconds": 0.9346001148223877,
+      "kind": "predictive"
+    },
+    {
+      "learner": "xgb_difference",
+      "ate_hat": 0.20411573350429535,
+      "ate_true": 0.23932099493254444,
+      "ate_bias": -0.03520526142824909,
+      "pehe": 0.1105727213204599,
+      "spearman": 0.6655596673581271,
+      "rate": 0.0625769637442501,
+      "seconds": 1.870227336883545,
+      "kind": "predictive"
+    },
+    {
+      "learner": "predictive_yield_surface",
+      "ate_hat": 0.23582160472869873,
+      "ate_true": 0.23932099493254444,
+      "ate_bias": -0.003499390203845709,
+      "pehe": 0.11199837864895391,
+      "spearman": 0.6875942537543362,
+      "rate": 0.06472165811782571,
+      "seconds": NaN,
+      "kind": "predictive"
+    },
+    {
+      "learner": "causal_forest",
+      "ate_hat": 0.19808459806572817,
+      "ate_true": 0.23932099493254444,
+      "ate_bias": -0.041236396866816266,
+      "pehe": 0.11554398654923874,
+      "spearman": 0.572292001158617,
+      "rate": 0.05460614660147989,
+      "seconds": 37.736053466796875,
+      "kind": "causal"
+    },
+    {
+      "learner": "dragonnet",
+      "ate_hat": 0.2191089391708374,
+      "ate_true": 0.23932099493254444,
+      "ate_bias": -0.020212055761707037,
+      "pehe": 0.1631612394795026,
+      "spearman": 0.4315022777072971,
+      "rate": 0.04186804452330904,
+      "seconds": 6.495837688446045,
+      "kind": "causal"
+    },
+    {
+      "learner": "x_learner",
+      "ate_hat": 0.20091115501118573,
+      "ate_true": 0.23932099493254444,
+      "ate_bias": -0.03840983992135871,
+      "pehe": 0.22904472902090425,
+      "spearman": 0.33904930605800954,
+      "rate": 0.03280080687018083,
+      "seconds": 11.15698528289795,
+      "kind": "causal"
+    },
+    {
+      "learner": "t_learner",
+      "ate_hat": 0.2137783053703388,
+      "ate_true": 0.23932099493254444,
+      "ate_bias": -0.02554268956220565,
+      "pehe": 0.34539982568331096,
+      "spearman": 0.24402610790583384,
+      "rate": 0.023058784598694596,
+      "seconds": 1.267479419708252,
+      "kind": "causal"
+    },
+    {
+      "learner": "dr_lgbm",
+      "ate_hat": 0.20076853090809027,
+      "ate_true": 0.23932099493254444,
+      "ate_bias": -0.03855246402445417,
+      "pehe": 0.49261255099050943,
+      "spearman": 0.19702844574532047,
+      "rate": 0.021018946929760435,
+      "seconds": 8.36549186706543,
+      "kind": "causal"
+    }
+  ],
+  "union_bound_tests": 30,
+  "cmsr_by_dose": [
+    {
+      "dose": 0.1,
+      "tau_hat_t_ha": 0.036515900258948575,
+      "group_upper_t_ha": 0.23229573652701294,
+      "indiv_upper_t_ha": 4.2370607206208835,
+      "rel_upper": 0.03728823729965528,
+      "certified_share": 0.8174252771336912
+    },
+    {
+      "dose": 0.2,
+      "tau_hat_t_ha": 0.1693218202757244,
+      "group_upper_t_ha": 0.2949571491428784,
+      "indiv_upper_t_ha": 4.613478654838137,
+      "rel_upper": 0.046636635056258355,
+      "certified_share": 0.6942159260553314
+    },
+    {
+      "dose": 0.25,
+      "tau_hat_t_ha": 0.18687178813467956,
+      "group_upper_t_ha": 0.40729797879536933,
+      "indiv_upper_t_ha": 4.873373370145319,
+      "rel_upper": 0.06460765332853943,
+      "certified_share": 0.17164819108725343
+    },
+    {
+      "dose": 0.3,
+      "tau_hat_t_ha": 0.26653485012960165,
+      "group_upper_t_ha": 0.44504898793841013,
+      "indiv_upper_t_ha": 5.3614623503780665,
+      "rel_upper": 0.07055383577951398,
+      "certified_share": 0.01635803449480672
+    },
+    {
+      "dose": 0.4,
+      "tau_hat_t_ha": 0.3942538318271138,
+      "group_upper_t_ha": 0.6291551393592502,
+      "indiv_upper_t_ha": 6.457302509635704,
+      "rel_upper": 0.09885353203336165,
+      "certified_share": 0.0
+    },
+    {
+      "dose": 0.5,
+      "tau_hat_t_ha": 0.62020616092445,
+      "group_upper_t_ha": 1.2172828676618876,
+      "indiv_upper_t_ha": 10.599451378382364,
+      "rel_upper": 0.18922865083929336,
+      "certified_share": 0.0
+    }
+  ],
+  "frontier": [
+    {
+      "cmsr": 0.0,
+      "n_fields": 5748,
+      "share": 0.1825747228663088
+    },
+    {
+      "cmsr": 0.1,
+      "n_fields": 3879,
+      "share": 0.12320935107835974
+    },
+    {
+      "cmsr": 0.2,
+      "n_fields": 16452,
+      "share": 0.522567734968078
+    },
+    {
+      "cmsr": 0.25,
+      "n_fields": 4889,
+      "share": 0.15529015659244672
+    },
+    {
+      "cmsr": 0.3,
+      "n_fields": 515,
+      "share": 0.01635803449480672
+    }
+  ],
+  "nitrogen": {
+    "mean_applied_kg_ha": 140.01356633899755,
+    "mean_certified_cut": 0.16056443159800532,
+    "mean_n_saved_kg_ha": 23.5175433083258,
+    "share_any_cut": 0.8174252771336912,
+    "share_abstain": 0.0
+  },
+  "nano": {
+    "share_with_cut": 0.8174252771336912,
+    "mean_cut_where_issued": 0.19642704488051294,
+    "mean_n_withdrawn_kg_ha": 23.5175433083258,
+    "share_evidence_backed": 0.8010672426388845,
+    "share_experimental": 0.01635803449480672,
+    "mean_worst_case_rel_change": -0.057590681083202026
+  },
+  "group_coverage": [
+    {
+      "dose": 0.1,
+      "classes": 4,
+      "classes_covered": 4,
+      "group_coverage": 1.0
+    },
+    {
+      "dose": 0.2,
+      "classes": 4,
+      "classes_covered": 4,
+      "group_coverage": 1.0
+    },
+    {
+      "dose": 0.25,
+      "classes": 4,
+      "classes_covered": 4,
+      "group_coverage": 1.0
+    },
+    {
+      "dose": 0.3,
+      "classes": 4,
+      "classes_covered": 4,
+      "group_coverage": 1.0
+    },
+    {
+      "dose": 0.4,
+      "classes": 4,
+      "classes_covered": 4,
+      "group_coverage": 1.0
+    },
+    {
+      "dose": 0.5,
+      "classes": 4,
+      "classes_covered": 4,
+      "group_coverage": 1.0
+    }
+  ],
+  "individual_coverage": [
+    {
+      "dose": 0.1,
+      "indiv_coverage": 1.0,
+      "indiv_mean_width": 4.2370607206208835,
+      "group_mean_width": 0.23229573652701294,
+      "width_ratio": 18.23994182574319
+    },
+    {
+      "dose": 0.2,
+      "indiv_coverage": 1.0,
+      "indiv_mean_width": 4.613478654838137,
+      "group_mean_width": 0.2949571491428784,
+      "width_ratio": 15.641182687873586
+    },
+    {
+      "dose": 0.25,
+      "indiv_coverage": 1.0,
+      "indiv_mean_width": 4.873373370145319,
+      "group_mean_width": 0.40729797879536933,
+      "width_ratio": 11.965130258094778
+    },
+    {
+      "dose": 0.3,
+      "indiv_coverage": 1.0,
+      "indiv_mean_width": 5.3614623503780665,
+      "group_mean_width": 0.44504898793841013,
+      "width_ratio": 12.046903814372978
+    },
+    {
+      "dose": 0.4,
+      "indiv_coverage": 1.0,
+      "indiv_mean_width": 6.457302509635704,
+      "group_mean_width": 0.6291551393592502,
+      "width_ratio": 10.263450309270315
+    },
+    {
+      "dose": 0.5,
+      "indiv_coverage": 1.0,
+      "indiv_mean_width": 10.599451378382364,
+      "group_mean_width": 1.2172828676618876,
+      "width_ratio": 8.707467803881444
+    }
+  ],
+  "false_certification": {
+    "n_certified": 25735,
+    "share_certified": 0.8174252771336912,
+    "class_fcr": 0.08333333333333333,
+    "field_fcr": 0.11190985039829027,
+    "mean_true_rel_loss": 0.027753184608596028,
+    "p95_true_rel_loss": 0.06029312940815146
+  },
+  "cmsr_accuracy": {
+    "mean_cmsr": 0.16056443159800532,
+    "mean_oracle": 0.30189467331575776,
+    "exact_match": 0.14191786043261442,
+    "over_issued": 0.09147794047581234,
+    "under_issued": 0.7666041990915732,
+    "mean_gap": 0.14133024171775244
+  },
+  "policy_value": [
+    {
+      "policy": "status_quo",
+      "share_treated": 0.0,
+      "mean_dose": 0.0,
+      "mean_n_saved_kg_ha": 0.0,
+      "mean_yield_loss_t_ha": 0.0,
+      "mean_yield_loss_pct": 0.0,
+      "mean_net_value_inr_ha": 0.0,
+      "share_losing_over_5pct": 0.0
+    },
+    {
+      "policy": "blanket_25pct",
+      "share_treated": 1.0,
+      "mean_dose": 0.25,
+      "mean_n_saved_kg_ha": 35.00339158474939,
+      "mean_yield_loss_t_ha": 0.23897091501599957,
+      "mean_yield_loss_pct": 3.707592303571969,
+      "mean_net_value_inr_ha": -4516.236080995007,
+      "share_losing_over_5pct": 0.2660165803767112
+    },
+    {
+      "policy": "certified_cmsr",
+      "share_treated": 0.8174252771336912,
+      "mean_dose": 0.16056443159800532,
+      "mean_n_saved_kg_ha": 23.5175433083258,
+      "mean_yield_loss_t_ha": 0.1505854173867469,
+      "mean_yield_loss_pct": 2.3363066358761504,
+      "mean_net_value_inr_ha": -2804.9733872620573,
+      "share_losing_over_5pct": 0.08906393926881175
+    },
+    {
+      "policy": "certified_evidence_backed_only",
+      "share_treated": 0.8010672426388845,
+      "mean_dose": 0.15565702124956327,
+      "mean_n_saved_kg_ha": 22.730605309063172,
+      "mean_yield_loss_t_ha": 0.14659172788724004,
+      "mean_yield_loss_pct": 2.2743452358863796,
+      "mean_net_value_inr_ha": -2735.152792752751,
+      "share_losing_over_5pct": 0.08595114823873201
+    }
+  ],
+  "target_coverage": 0.9,
+  "transfer": [
+    {
+      "held_out_region": "Bangladesh-Delta",
+      "weighted": false,
+      "n_fields": 5158,
+      "mean_cmsr": 0.1510566110895696,
+      "share_any_cut": 0.9790616518030244,
+      "share_abstain": 0.0,
+      "n_certified": 5050,
+      "share_certified": 0.9790616518030244,
+      "class_fcr": 0.0,
+      "field_fcr": 0.0039603960396039604,
+      "mean_true_rel_loss": 0.014292099983242658,
+      "p95_true_rel_loss": 0.033644331274458796,
+      "group_coverage_focal": 1.0
+    },
+    {
+      "held_out_region": "Bangladesh-Delta",
+      "weighted": true,
+      "n_fields": 5158,
+      "mean_cmsr": 0.0,
+      "share_any_cut": 0.0,
+      "share_abstain": 1.0,
+      "n_certified": 0,
+      "share_certified": 0.0,
+      "class_fcr": NaN,
+      "field_fcr": NaN,
+      "mean_true_rel_loss": NaN,
+      "p95_true_rel_loss": NaN,
+      "group_coverage_focal": NaN
+    },
+    {
+      "held_out_region": "Central-India",
+      "weighted": false,
+      "n_fields": 5306,
+      "mean_cmsr": 0.11609498680738786,
+      "share_any_cut": 0.555785902751602,
+      "share_abstain": 0.0,
+      "n_certified": 2949,
+      "share_certified": 0.555785902751602,
+      "class_fcr": 0.0,
+      "field_fcr": 0.0006781959986436081,
+      "mean_true_rel_loss": 0.014185306263388063,
+      "p95_true_rel_loss": 0.029356705859772028,
+      "group_coverage_focal": 1.0
+    },
+    {
+      "held_out_region": "Central-India",
+      "weighted": true,
+      "n_fields": 5306,
+      "mean_cmsr": 0.0,
+      "share_any_cut": 0.0,
+      "share_abstain": 1.0,
+      "n_certified": 0,
+      "share_certified": 0.0,
+      "class_fcr": NaN,
+      "field_fcr": NaN,
+      "mean_true_rel_loss": NaN,
+      "p95_true_rel_loss": NaN,
+      "group_coverage_focal": NaN
+    },
+    {
+      "held_out_region": "Eastern-IGP",
+      "weighted": false,
+      "n_fields": 5309,
+      "mean_cmsr": 0.19498022226407988,
+      "share_any_cut": 0.9613863251083067,
+      "share_abstain": 0.0,
+      "n_certified": 5104,
+      "share_certified": 0.9613863251083067,
+      "class_fcr": 0.4166666666666667,
+      "field_fcr": 0.28330721003134796,
+      "mean_true_rel_loss": 0.03993749686220664,
+      "p95_true_rel_loss": 0.08175617312860557,
+      "group_coverage_focal": 0.7777777777777777
+    },
+    {
+      "held_out_region": "Eastern-IGP",
+      "weighted": true,
+      "n_fields": 5309,
+      "mean_cmsr": 0.0,
+      "share_any_cut": 0.0,
+      "share_abstain": 1.0,
+      "n_certified": 0,
+      "share_certified": 0.0,
+      "class_fcr": NaN,
+      "field_fcr": NaN,
+      "mean_true_rel_loss": NaN,
+      "p95_true_rel_loss": NaN,
+      "group_coverage_focal": NaN
+    },
+    {
+      "held_out_region": "Nepal-Terai",
+      "weighted": false,
+      "n_fields": 5310,
+      "mean_cmsr": 0.12289077212806025,
+      "share_any_cut": 0.7544256120527307,
+      "share_abstain": 0.0,
+      "n_certified": 4006,
+      "share_certified": 0.7544256120527307,
+      "class_fcr": 0.0,
+      "field_fcr": 0.011732401397903146,
+      "mean_true_rel_loss": 0.01948575890801305,
+      "p95_true_rel_loss": 0.039415720674124646,
+      "group_coverage_focal": 1.0
+    },
+    {
+      "held_out_region": "Nepal-Terai",
+      "weighted": true,
+      "n_fields": 5310,
+      "mean_cmsr": 0.0,
+      "share_any_cut": 0.0,
+      "share_abstain": 1.0,
+      "n_certified": 0,
+      "share_certified": 0.0,
+      "class_fcr": NaN,
+      "field_fcr": NaN,
+      "mean_true_rel_loss": NaN,
+      "p95_true_rel_loss": NaN,
+      "group_coverage_focal": NaN
+    },
+    {
+      "held_out_region": "Southern-India",
+      "weighted": false,
+      "n_fields": 5116,
+      "mean_cmsr": 0.21446442533229085,
+      "share_any_cut": 0.9945269741985927,
+      "share_abstain": 0.0,
+      "n_certified": 5088,
+      "share_certified": 0.9945269741985927,
+      "class_fcr": 0.0,
+      "field_fcr": 0.010220125786163521,
+      "mean_true_rel_loss": 0.019771500966206237,
+      "p95_true_rel_loss": 0.0386710334418834,
+      "group_coverage_focal": 1.0
+    },
+    {
+      "held_out_region": "Southern-India",
+      "weighted": true,
+      "n_fields": 5116,
+      "mean_cmsr": 0.0,
+      "share_any_cut": 0.0,
+      "share_abstain": 1.0,
+      "n_certified": 0,
+      "share_certified": 0.0,
+      "class_fcr": NaN,
+      "field_fcr": NaN,
+      "mean_true_rel_loss": NaN,
+      "p95_true_rel_loss": NaN,
+      "group_coverage_focal": NaN
+    },
+    {
+      "held_out_region": "Western-IGP",
+      "weighted": false,
+      "n_fields": 5284,
+      "mean_cmsr": 0.20193035579106738,
+      "share_any_cut": 0.8631718395155186,
+      "share_abstain": 0.0,
+      "n_certified": 4561,
+      "share_certified": 0.8631718395155186,
+      "class_fcr": 0.25,
+      "field_fcr": 0.4260030695023021,
+      "mean_true_rel_loss": 0.04762015312754749,
+      "p95_true_rel_loss": 0.0838071870603351,
+      "group_coverage_focal": 0.7083333333333334
+    },
+    {
+      "held_out_region": "Western-IGP",
+      "weighted": true,
+      "n_fields": 5284,
+      "mean_cmsr": 0.0,
+      "share_any_cut": 0.0,
+      "share_abstain": 1.0,
+      "n_certified": 0,
+      "share_certified": 0.0,
+      "class_fcr": NaN,
+      "field_fcr": NaN,
+      "mean_true_rel_loss": NaN,
+      "p95_true_rel_loss": NaN,
+      "group_coverage_focal": NaN
+    }
+  ],
+  "confounding_sweep": [
+    {
+      "hidden_confounding": 0.0,
+      "mean_cmsr": 0.16056443159800532,
+      "share_any_cut": 0.8174252771336912,
+      "n_certified": 25735,
+      "share_certified": 0.8174252771336912,
+      "class_fcr": 0.08333333333333333,
+      "field_fcr": 0.11190985039829027,
+      "mean_true_rel_loss": 0.027753184608596028,
+      "p95_true_rel_loss": 0.06029312940815146,
+      "group_coverage": 1.0
+    },
+    {
+      "hidden_confounding": 0.3,
+      "mean_cmsr": 0.06735857446876092,
+      "share_any_cut": 0.6638185687513897,
+      "n_certified": 20899,
+      "share_certified": 0.6638185687513897,
+      "class_fcr": 0.0,
+      "field_fcr": 0.0002392458969328676,
+      "mean_true_rel_loss": 0.014443376337686937,
+      "p95_true_rel_loss": 0.030414963005860645,
+      "group_coverage": 1.0
+    },
+    {
+      "hidden_confounding": 0.6,
+      "mean_cmsr": 0.061611028173935135,
+      "share_any_cut": 0.608614172728139,
+      "n_certified": 19161,
+      "share_certified": 0.608614172728139,
+      "class_fcr": 0.0,
+      "field_fcr": 0.00010437868587234486,
+      "mean_true_rel_loss": 0.012904820709398704,
+      "p95_true_rel_loss": 0.0298859703078711,
+      "group_coverage": 1.0
+    }
+  ],
+  "runtime_seconds": 807.8
+}

@@ -31,10 +31,35 @@ jobs:
         run: ruff check src api scripts tests
 
       - name: Tests
-        run: pytest --cov=crispn --cov-report=term-missing
+        run: pytest -q --cov=crispn --cov-report=term-missing -m "not slow"
 
-      - name: Smoke-run the pipeline
-        run: python scripts/run_pipeline.py --quick --n-fields 4000 --no-transfer
+      - name: End-to-end pipeline smoke run
+        run: |
+          python scripts/run_pipeline.py --quick --n-fields 4000 \
+            --no-transfer --no-learner-comparison
+          python scripts/make_figures.py --artifacts artifacts || true
+
+      - name: Train and probe the API
+        run: |
+          python scripts/train.py --data synthetic --n-fields 6000 \
+            --out artifacts/crispn_model.joblib
+          python - <<'PY'
+          import sys; sys.path.insert(0, "src")
+          import importlib.util
+          from fastapi.testclient import TestClient
+          spec = importlib.util.spec_from_file_location("crispn_api", "api/main.py")
+          mod = importlib.util.module_from_spec(spec)
+          sys.modules[spec.name] = mod
+          spec.loader.exec_module(mod)
+          with TestClient(mod.app) as c:
+              assert c.get("/api/health").json()["status"] == "ok"
+              meta = c.get("/api/metadata").json()
+              r = c.post("/api/certify", json={
+                  "region": meta["provenance"]["regions"][0],
+                  "n_rate_kg_ha": 150})
+              r.raise_for_status()
+              print("certificate:", r.json()["cmsr"], r.json()["evidence_tier"])
+          PY
 
       - name: Upload artifacts
         if: always()
@@ -43,3 +68,19 @@ jobs:
           name: pipeline-artifacts-py${{ matrix.python-version }}
           path: artifacts/
           if-no-files-found: ignore
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t crispn:ci .
+      - name: Serve and health-check
+        run: |
+          docker run -d --name crispn -p 8000:8000 crispn:ci
+          for i in $(seq 1 30); do
+            if curl -sf localhost:8000/api/health; then break; fi
+            sleep 3
+          done
+          curl -sf localhost:8000/api/health | grep -q '"status": *"ok"'
+          docker rm -f crispn

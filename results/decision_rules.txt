@@ -1,0 +1,94 @@
+=== dose 0.10 ===
+|--- region=Central-India <= 0.50
+|   |--- year=2019 <= 0.50
+|   |   |--- variety_type=improved <= 0.50
+|   |   |   |--- value: [0.13]
+|   |   |--- variety_type=improved >  0.50
+|   |   |   |--- value: [0.04]
+|   |--- year=2019 >  0.50
+|   |   |--- value: [-0.06]
+|--- region=Central-India >  0.50
+|   |--- value: [-0.09]
+
+
+=== dose 0.20 ===
+|--- region=Central-India <= 0.50
+|   |--- region=Bangladesh-Delta <= 0.50
+|   |   |--- variety_type=hybrid <= 0.50
+|   |   |   |--- value: [0.19]
+|   |   |--- variety_type=hybrid >  0.50
+|   |   |   |--- value: [0.29]
+|   |--- region=Bangladesh-Delta >  0.50
+|   |   |--- value: [0.10]
+|--- region=Central-India >  0.50
+|   |--- value: [0.03]
+
+
+=== dose 0.25 ===
+|--- variety_type=hybrid <= 0.50
+|   |--- soil_oc <= 0.73
+|   |   |--- soil_n <= 4.84
+|   |   |   |--- value: [0.21]
+|   |   |--- soil_n >  4.84
+|   |   |   |--- value: [0.14]
+|   |--- soil_oc >  0.73
+|   |   |--- soil_clay <= 31.16
+|   |   |   |--- value: [0.11]
+|   |   |--- soil_clay >  31.16
+|   |   |   |--- value: [0.03]
+|--- variety_type=hybrid >  0.50
+|   |--- soil_n <= 5.20
+|   |   |--- value: [0.33]
+|   |--- soil_n >  5.20
+|   |   |--- value: [0.22]
+
+
+=== dose 0.30 ===
+|--- soil_n <= 5.19
+|   |--- region=Eastern-IGP <= 0.50
+|   |   |--- soil_cec <= 18.21
+|   |   |   |--- value: [0.40]
+|   |   |--- soil_cec >  18.21
+|   |   |   |--- value: [0.30]
+|   |--- region=Eastern-IGP >  0.50
+|   |   |--- value: [0.50]
+|--- soil_n >  5.19
+|   |--- soil_n <= 6.69
+|   |   |--- soil_ph <= 6.78
+|   |   |   |--- value: [0.28]
+|   |   |--- soil_ph >  6.78
+|   |   |   |--- value: [0.18]
+|   |--- soil_n >  6.69
+|   |   |--- value: [0.08]
+
+
+=== dose 0.40 ===
+|--- region=Western-IGP <= 0.50
+|   |--- region=Eastern-IGP <= 0.50
+|   |   |--- region=Nepal-Terai <= 0.50
+|   |   |   |--- value: [0.26]
+|   |   |--- region=Nepal-Terai >  0.50
+|   |   |   |--- value: [0.46]
+|   |--- region=Eastern-IGP >  0.50
+|   |   |--- value: [0.58]
+|--- region=Western-IGP >  0.50
+|   |--- value: [0.65]
+
+
+=== dose 0.50 ===
+|--- region=Central-India <= 0.50
+|   |--- soil_oc <= 0.50
+|   |   |--- region=Nepal-Terai <= 0.50
+|   |   |   |--- value: [0.93]
+|   |   |--- region=Nepal-Terai >  0.50
+|   |   |   |--- value: [0.67]
+|   |--- soil_oc >  0.50
+|   |   |--- variety_type=hybrid <= 0.50
+|   |   |   |--- value: [0.52]
+|   |   |--- variety_type=hybrid >  0.50
+|   |   |   |--- value: [0.74]
+|--- region=Central-India >  0.50
+|   |--- soil_oc <= 0.48
+|   |   |--- value: [0.40]
+|   |--- soil_oc >  0.48
+|   |   |--- value: [0.12]

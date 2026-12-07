@@ -116,3 +116,89 @@ def test_certifier_refuses_impossible_data():
                        "soil_ph": np.ones(100) * 7})
     with pytest.raises(RuntimeError):
         CMSRCertifier(seed=0).fit(df, ["soil_ph"], ["region"])
+
+
+# --------------------------------------------------- shift-weighted bounds
+def _toy_subgroups(seed=0, n=5000):
+    import numpy as np
+
+    from crispn.certify.subgroup import fit_subgroups
+    rng = np.random.default_rng(seed)
+    X = rng.normal(size=(n, 3))
+    tau = 0.2 + 0.15 * X[:, 0]
+    psi = tau + rng.normal(0, 0.8, n)
+    fit, cal = slice(0, n // 2), slice(n // 2, n)
+    sm = fit_subgroups(X_fit=X[fit], tau_fit=tau[fit], X_cal=X[cal],
+                       psi_cal=psi[cal], tau_cal=tau[cal],
+                       feature_names=["a", "b", "c"], alpha=0.10, n_tests=6,
+                       max_depth=2, min_samples_leaf=500,
+                       min_leaf_for_bound=120, seed=seed)
+    return sm, X[cal], tau[cal]
+
+
+def test_weighted_bound_matches_unweighted_when_weights_are_uniform():
+    """A no-op reweighting must not move the bound."""
+    sm, Xc, _ = _toy_subgroups()
+    plain = sm.upper_for(Xc)
+    weighted = sm.upper_weighted(Xc, lambda X: np.ones(len(X)))
+    finite = np.isfinite(plain) & np.isfinite(weighted)
+    assert finite.any()
+    assert np.allclose(plain[finite], weighted[finite], atol=0.03)
+
+
+def test_weighted_bound_abstains_when_effective_sample_collapses():
+    """Heavy-tailed weights must trip the ESS floor in every leaf.
+
+    Note the floor is on *effective* sample size, not row count, and ESS is
+    scale-invariant: uniformly tiny weights still give ESS = n. What collapses
+    it is weight concentrated on a few rows *within a leaf*, which is exactly
+    what an extreme likelihood ratio produces.
+    """
+    sm, Xc, _ = _toy_subgroups()
+    # exp(3*z) is lognormal with ESS/n ~ exp(-9) ~ 1e-4, so no leaf survives.
+    assert np.isinf(sm.upper_weighted(Xc, lambda X: np.exp(3.0 * X[:, 1]))).all()
+
+
+def test_ess_floor_is_about_concentration_not_scale():
+    """A constant rescaling of every weight must not change the bound."""
+    sm, Xc, _ = _toy_subgroups()
+    a = sm.upper_weighted(Xc, lambda X: np.full(len(X), 1.0))
+    b = sm.upper_weighted(Xc, lambda X: np.full(len(X), 1e-6))
+    finite = np.isfinite(a) & np.isfinite(b)
+    assert finite.any()
+    assert np.allclose(a[finite], b[finite])
+
+
+def test_weighted_bound_still_covers_the_truth():
+    sm, Xc, tau_c = _toy_subgroups()
+    rng = np.random.default_rng(2)
+    w = rng.uniform(0.5, 1.5, len(Xc))
+    up = sm.upper_weighted(Xc, lambda X: w[:len(X)])
+    leaves = sm.assign(Xc)
+    for lf in np.unique(leaves):
+        m = leaves == lf
+        if np.isfinite(up[m]).all() and m.sum() > 5:
+            assert tau_c[m].mean() <= up[m].max() + 1e-9
+
+
+def test_overlap_gate_fires_on_perfectly_separable_domains():
+    """The silent-failure case: a region indicator makes separation perfect."""
+    from crispn.conformal.weighted import ShiftWeights
+    rng = np.random.default_rng(3)
+    base = rng.normal(size=(1500, 3))
+    src = np.hstack([base, np.zeros((1500, 1))])          # indicator = 0
+    tgt = np.hstack([rng.normal(size=(900, 3)), np.ones((900, 1))])
+    sw = ShiftWeights(seed=0).fit(src, tgt)
+    assert sw.auc_ > 0.99
+    assert sw.overlap_ok_ is False
+    assert sw.diagnostics["share_clipped"] > 0.9
+
+
+def test_overlap_gate_passes_on_a_genuine_but_partial_shift():
+    from crispn.conformal.weighted import ShiftWeights
+    rng = np.random.default_rng(4)
+    src = rng.normal(0.0, 1.0, (2000, 3))
+    tgt = rng.normal(0.8, 1.0, (1200, 3))
+    sw = ShiftWeights(seed=0).fit(src, tgt)
+    assert 0.55 < sw.auc_ < 0.95
+    assert sw.overlap_ok_ is True

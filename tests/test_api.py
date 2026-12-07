@@ -17,6 +17,11 @@ def _app(monkeypatch, model_path: Path | None):
     spec = importlib.util.spec_from_file_location(
         "crispn_api_test", ROOT / "api" / "main.py")
     mod = importlib.util.module_from_spec(spec)
+    # Register before executing: api/main.py uses `from __future__ import
+    # annotations`, so Pydantic resolves the response models' annotations by
+    # looking the module up in sys.modules. Without this the TypeAdapter is
+    # never fully defined and every request raises.
+    sys.modules[spec.name] = mod
     spec.loader.exec_module(mod)
     return mod
 

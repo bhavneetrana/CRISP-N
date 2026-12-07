@@ -182,7 +182,9 @@ bill and to avoided N₂O rather than to the farmer. See `break_even_tolerance()
 
 ## Results you can check
 
-Everything lands in `artifacts/` as CSV plus one `report.json`.
+A completed run is committed under [`results/`](results/) so the tables and
+figures are readable without waiting for a rerun. Your own runs land in
+`artifacts/` as CSV plus one `report.json`.
 
 | File | What it answers |
 |---|---|
@@ -225,7 +227,7 @@ api/         FastAPI service + dependency-free web UI
 scripts/     run_pipeline.py, train.py
 data/        provenance, dataset card, schema (no survey data committed)
 docs/        METHODOLOGY, INNOVATION, RESULTS, PAPER_OUTLINE, DEPLOYMENT
-tests/       ~55 tests incl. the sign convention and the overlap regression
+tests/       76 tests incl. the sign convention and the overlap regression
 ```
 
 ## Limitations

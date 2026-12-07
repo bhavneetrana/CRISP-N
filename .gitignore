@@ -2,12 +2,14 @@
 data/raw/*
 !data/raw/.gitkeep
 
-# Run outputs
+# Run outputs. results/ is the committed reference run - see results/README.md
 artifacts/*
+artifacts_v2/*
 artifacts_full/*
 !artifacts/.gitkeep
 *.joblib
 *.log
+!results/run.log
 
 # Python
 __pycache__/
