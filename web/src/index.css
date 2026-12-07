@@ -33,6 +33,10 @@
 }
 
 html, body, #root { height: 100%; }
+
+/* cartoon scene colours, switched with the theme */
+:root { --sky: #cfeaf7; --grass: #8fd08a; --paper: #fffdf6; }
+.dark { --sky: #16202a; --grass: #1f3d2a; --paper: #20231d; }
 body {
   background: var(--color-canvas);
   color: var(--color-ink);
@@ -42,4 +46,51 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---------------------------------------------------------------- mascot */
+/* Limb swings are plain CSS so the character keeps moving even while React is
+   busy certifying, and all of it is switched off under reduced-motion. */
+.mascot .leg,
+.mascot .arm {
+  transform-origin: center top;
+}
+.mascot .leg-front { transform-origin: 36px 58px; }
+.mascot .leg-back  { transform-origin: 30px 58px; }
+.mascot .arm-front { transform-origin: 47px 40px; }
+.mascot .arm-back  { transform-origin: 17px 40px; }
+
+@keyframes step-front { 0%,100% { transform: rotate(18deg) } 50% { transform: rotate(-18deg) } }
+@keyframes step-back  { 0%,100% { transform: rotate(-18deg) } 50% { transform: rotate(18deg) } }
+@keyframes swing-front { 0%,100% { transform: rotate(-22deg) } 50% { transform: rotate(22deg) } }
+@keyframes swing-back  { 0%,100% { transform: rotate(22deg) } 50% { transform: rotate(-22deg) } }
+@keyframes bob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-2.5px) } }
+
+.mascot.is-walking .leg-front { animation: step-front .42s infinite ease-in-out; }
+.mascot.is-walking .leg-back  { animation: step-back  .42s infinite ease-in-out; }
+.mascot.is-walking .arm-front { animation: swing-front .42s infinite ease-in-out; }
+.mascot.is-walking .arm-back  { animation: swing-back  .42s infinite ease-in-out; }
+.mascot.is-walking .mascot-body { animation: bob .21s infinite ease-in-out; }
+
+@keyframes cheer-left  { 0%,100% { transform: rotate(-150deg) } 50% { transform: rotate(-125deg) } }
+@keyframes cheer-right { 0%,100% { transform: rotate(150deg) } 50% { transform: rotate(125deg) } }
+@keyframes hop { 0%,100% { transform: translateY(0) } 40% { transform: translateY(-7px) } }
+.mascot.is-cheering .arm-back  { animation: cheer-left .6s infinite ease-in-out; }
+.mascot.is-cheering .arm-front { animation: cheer-right .6s infinite ease-in-out; }
+.mascot.is-cheering .mascot-body { animation: hop .6s infinite ease-in-out; }
+
+@keyframes blink { 0%,94%,100% { transform: scaleY(1) } 97% { transform: scaleY(.15) } }
+.mascot .blink { animation: blink 4.5s infinite; transform-origin: center; transform-box: fill-box; }
+
+@keyframes think-float { 0%,100% { opacity:.35; transform: translateY(0) } 50% { opacity:.9; transform: translateY(-2px) } }
+.mascot .think-dots { animation: think-float 1.2s infinite ease-in-out; }
+
+@keyframes pop-in { from { opacity: 0; transform: translateY(8px) scale(.97) } to { opacity: 1; transform: none } }
+.pop-in { animation: pop-in .32s ease-out both; }
+
+@keyframes sun-spin { from { transform: rotate(0) } to { transform: rotate(360deg) } }
+.sun-rays { animation: sun-spin 60s linear infinite; transform-origin: center; transform-box: fill-box; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot *, .pop-in, .sun-rays { animation: none !important; }
 }

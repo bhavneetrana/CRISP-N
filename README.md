@@ -13,6 +13,11 @@ The output is a **certificate**, or an explicit refusal to answer.
 **→ [Try it in your browser](https://claude.ai/artifact/JYXGn9RkMJUEb8HNLrW3UK)** — the
 real certifier, running client-side. No install, no data download.
 
+It opens in a **guided view**: a five-step walk through one field, in plain English,
+with a farmer called Kisan who walks the track and whose face carries the four
+outcomes — a deep cut, a small cut, no cut, and *I am not sure*. Every detailed
+panel is one click away under **Show the science**.
+
 ---
 
 ## Results
@@ -112,7 +117,9 @@ npm run build        # → web/dist, deployable as static files
 npm run dev          # local dev server
 ```
 
-React 19 + TypeScript + Tailwind v4 on Vite. The certifier runs **in the browser** —
+React 19 + TypeScript + Tailwind v4 on Vite. Two views share one certifier: a guided
+cartoon walkthrough for a general reader, and the full panel view for analysis. The
+certifier runs **in the browser** —
 `scripts/export_web_model.py` ships the real LightGBM yield model and the real
 doubly-robust class bounds, and `scripts/verify_web_model.py` proves parity with
 Python (600 fields, zero CMSR mismatches, yield agreeing to 1.5e-9 t/ha).

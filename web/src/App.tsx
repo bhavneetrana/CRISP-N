@@ -7,11 +7,13 @@ import { FieldForm, type Preset } from "./components/FieldForm";
 import { Header } from "./components/Header";
 import { SensitivityChart } from "./components/Sensitivity";
 import { Card, Tabs, pct } from "./components/ui";
+import SimpleApp from "./SimpleApp";
 import { certify, warningsFor } from "./lib/certifier";
 import { DEFAULT_PRICES, type Prices } from "./lib/economics";
 import type { FieldInput, WebModel } from "./lib/types";
 
 type Tab = "certify" | "batch" | "evidence";
+type View = "simple" | "expert";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "certify", label: "Certify a field" },
@@ -22,6 +24,10 @@ const TABS: { id: Tab; label: string }[] = [
 export default function App() {
   const [model, setModel] = useState<WebModel | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  // The guided view is the default: most people who open this link are not
+  // agronomists, and the detailed panels are a poor first impression. The
+  // expert view keeps every number for anyone who wants it.
+  const [view, setView] = useState<View>("simple");
   const [tab, setTab] = useState<Tab>("certify");
   const [row, setRow] = useState<FieldInput>({});
   const [tolerance, setTolerance] = useState(0.05);
@@ -78,12 +84,24 @@ export default function App() {
     );
   }
 
+  if (model && view === "simple") {
+    return <SimpleApp model={model} onExpert={() => setView("expert")} />;
+  }
+
   return (
     <div className="min-h-full">
       <Header model={model} theme={theme} onTheme={setTheme} />
 
       <main className="mx-auto max-w-6xl px-5 py-6">
-        <Tabs tabs={TABS} active={tab} onChange={setTab} />
+        <div className="flex flex-wrap items-center gap-3">
+          <Tabs tabs={TABS} active={tab} onChange={setTab} />
+          <button
+            onClick={() => setView("simple")}
+            className="rounded-full border border-line bg-sunken px-3.5 py-1.5 text-[12.5px] font-semibold text-ink-2 hover:text-ink"
+          >
+            ← Simple view
+          </button>
+        </div>
 
         {!model && <p className="mt-8 text-[13px] text-ink-2">Loading the certifier…</p>}
 
