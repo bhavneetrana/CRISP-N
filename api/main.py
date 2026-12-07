@@ -167,7 +167,11 @@ def _to_frame(item: FieldInput, bundle: dict) -> tuple[pd.DataFrame, list[str]]:
     for col in bundle["numeric"]:
         val = getattr(item, col, None)
         if val is None:
-            row[col] = ranges.get(col, {}).get("median", np.nan)
+            # Left as NaN on purpose. DesignSpec imputes the training median
+            # *and* raises that column's missing indicator, so the model is
+            # told the measurement was never taken rather than being handed a
+            # median dressed up as an observation.
+            row[col] = np.nan
         else:
             row[col] = val
             supplied += 1

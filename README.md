@@ -74,6 +74,19 @@ components are excluded from every adjustment set. Including them makes the dose
 contrast a deterministic function of the covariates and collapses the propensity
 score onto {0, 1}. This was a live bug during development; it is now a test.
 
+## Try it without installing anything
+
+A live version runs the real certifier entirely in your browser — the exported
+LightGBM yield model and the doubly-robust class bounds, not a mock-up:
+
+**https://claude.ai/artifact/JYXGn9RkMJUEb8HNLrW3UK**
+
+`scripts/export_web_model.py` produces the exported model and
+`scripts/verify_web_model.py` checks it reproduces the Python certifier field
+for field — 600 fields, zero CMSR mismatches, yield denominator agreeing to
+1.5e-9 t/ha. The page's own JavaScript was then re-checked against Python on 250
+further fields with missing measurements, also with zero mismatches.
+
 ## Quick start
 
 ```bash
@@ -224,7 +237,7 @@ src/crispn/
   nano/      bounded nano-urea substitution scenario
   evaluation/coverage, PEHE/RATE, policy comparison
 api/         FastAPI service + dependency-free web UI
-scripts/     run_pipeline.py, train.py
+scripts/     run_pipeline.py, train.py, make_figures.py, export/verify_web_model.py
 data/        provenance, dataset card, schema (no survey data committed)
 docs/        METHODOLOGY, INNOVATION, RESULTS, PAPER_OUTLINE, DEPLOYMENT
 tests/       76 tests incl. the sign convention and the overlap regression
