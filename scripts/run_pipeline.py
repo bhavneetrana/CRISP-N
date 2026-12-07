@@ -9,8 +9,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from crispn.config import ARTIFACTS           # noqa: E402
-from crispn.pipeline import PipelineOptions, run   # noqa: E402
+from crispn.config import ARTIFACTS  # noqa: E402
+from crispn.pipeline import PipelineOptions, run  # noqa: E402
 
 
 def main() -> int:

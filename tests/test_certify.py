@@ -2,8 +2,7 @@
 import numpy as np
 import pytest
 
-from crispn.certify.cmsr import (TIER_EVIDENCE, TIER_EXPERIMENTAL,
-                                 CMSRCertifier)
+from crispn.certify.cmsr import TIER_EVIDENCE, TIER_EXPERIMENTAL, CMSRCertifier
 from crispn.certify.subgroup import fit_subgroups
 from crispn.config import CertificationConfig
 from crispn.evaluation import coverage as cov

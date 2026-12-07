@@ -30,7 +30,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
-import pandas as pd
 from xgboost import XGBRegressor
 
 XGB_KW = dict(n_estimators=800, max_depth=6, learning_rate=0.05, subsample=0.9,

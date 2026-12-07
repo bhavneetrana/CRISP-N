@@ -18,8 +18,10 @@ The line-up
 ``causal_forest``  EconML CausalForestDML - honest splitting, gives its own
                    asymptotic intervals for comparison with conformal ones.
 ``x_learner``      Good when the arms are very unbalanced, which the high doses are.
-``t_learner``      Two separate outcome models; no regularisation sharing.
-``s_learner``      One model with T as a feature; biased toward zero effect.
+``t_learner``      Two separate outcome models
+no regularisation sharing.
+``s_learner``      One model with T as a feature
+biased toward zero effect.
 ``dragonnet``      Deep learner with a propensity head and targeted regularisation.
 ``xgb_difference`` THE BASELINE THAT MATTERS. A pure yield predictor f(x, n),
                    evaluated at the two nitrogen levels and differenced. This is
@@ -34,8 +36,6 @@ from typing import Protocol
 
 import numpy as np
 from lightgbm import LGBMRegressor
-from sklearn.base import clone
-from sklearn.model_selection import KFold
 
 from .dragonnet import DragonNet, DragonNetConfig
 from .nuisance import LGBM_KW, Nuisances, cross_fit
@@ -59,7 +59,9 @@ class DRLearner:
     nuisances_: Nuisances | None = None
 
     def fit(self, X, T, Y):
-        X = np.asarray(X, float); T = np.asarray(T).astype(int); Y = np.asarray(Y, float)
+        X = np.asarray(X, float)
+        T = np.asarray(T).astype(int)
+        Y = np.asarray(Y, float)
         self.nuisances_ = cross_fit(X, T, Y, self.n_folds, self.seed)
         psi = self.nuisances_.dr_pseudo_outcome(T, Y, self.clip)
         self.pseudo_outcome_ = psi
@@ -75,7 +77,9 @@ class TLearner:
     seed: int = 0
 
     def fit(self, X, T, Y):
-        X = np.asarray(X, float); T = np.asarray(T).astype(int); Y = np.asarray(Y, float)
+        X = np.asarray(X, float)
+        T = np.asarray(T).astype(int)
+        Y = np.asarray(Y, float)
         self.m0_ = LGBMRegressor(**LGBM_KW).fit(X[T == 0], Y[T == 0])
         self.m1_ = LGBMRegressor(**LGBM_KW).fit(X[T == 1], Y[T == 1])
         return self
@@ -90,14 +94,16 @@ class SLearner:
     seed: int = 0
 
     def fit(self, X, T, Y):
-        X = np.asarray(X, float); T = np.asarray(T).astype(float)
+        X = np.asarray(X, float)
+        T = np.asarray(T).astype(float)
         self.m_ = LGBMRegressor(**LGBM_KW).fit(np.hstack([X, T[:, None]]),
                                                np.asarray(Y, float))
         return self
 
     def predict_cate(self, X) -> np.ndarray:
         X = np.asarray(X, float)
-        one = np.ones((len(X), 1)); zero = np.zeros((len(X), 1))
+        one = np.ones((len(X), 1))
+        zero = np.zeros((len(X), 1))
         return (self.m_.predict(np.hstack([X, one]))
                 - self.m_.predict(np.hstack([X, zero])))
 
@@ -109,7 +115,9 @@ class XLearner:
     seed: int = 0
 
     def fit(self, X, T, Y):
-        X = np.asarray(X, float); T = np.asarray(T).astype(int); Y = np.asarray(Y, float)
+        X = np.asarray(X, float)
+        T = np.asarray(T).astype(int)
+        Y = np.asarray(Y, float)
         nu = cross_fit(X, T, Y, self.n_folds, self.seed)
         self.nuisances_ = nu
         d1 = Y[T == 1] - nu.mu0[T == 1]          # treated: observed minus imputed control
@@ -136,7 +144,9 @@ class CausalForest:
     def fit(self, X, T, Y):
         from econml.dml import CausalForestDML
         from lightgbm import LGBMClassifier
-        X = np.asarray(X, float); T = np.asarray(T).astype(int); Y = np.asarray(Y, float)
+        X = np.asarray(X, float)
+        T = np.asarray(T).astype(int)
+        Y = np.asarray(Y, float)
         self.model_ = CausalForestDML(
             model_y=LGBMRegressor(**LGBM_KW),
             model_t=LGBMClassifier(**LGBM_KW),
@@ -170,7 +180,8 @@ class XGBDifference:
 
     def fit(self, X, T, Y):
         from xgboost import XGBRegressor
-        X = np.asarray(X, float); T = np.asarray(T).astype(float)
+        X = np.asarray(X, float)
+        T = np.asarray(T).astype(float)
         self.model_ = XGBRegressor(
             n_estimators=self.n_estimators, max_depth=6, learning_rate=0.05,
             subsample=0.9, colsample_bytree=0.9, reg_lambda=1.0,
@@ -180,7 +191,8 @@ class XGBDifference:
 
     def predict_cate(self, X) -> np.ndarray:
         X = np.asarray(X, float)
-        one = np.ones((len(X), 1)); zero = np.zeros((len(X), 1))
+        one = np.ones((len(X), 1))
+        zero = np.zeros((len(X), 1))
         return (self.model_.predict(np.hstack([X, one]))
                 - self.model_.predict(np.hstack([X, zero])))
 

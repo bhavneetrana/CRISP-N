@@ -1,8 +1,13 @@
 """The benchmark is the measuring instrument, so its calibration is asserted."""
 import numpy as np
 
-from crispn.data.synthetic import (SyntheticSpec, calibration_report, generate,
-                                   true_loss, true_relative_loss)
+from crispn.data.synthetic import (
+    SyntheticSpec,
+    calibration_report,
+    generate,
+    true_loss,
+    true_relative_loss,
+)
 
 
 def test_shape_and_no_oracle_leakage_into_features(small):

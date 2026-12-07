@@ -9,7 +9,8 @@ conformal pseudo-outcomes - needs out-of-fold estimates of
 Fitting these in-sample would leak the outcome into the pseudo-outcome and
 destroy both the orthogonality of the DR score and the exchangeability that
 conformal coverage relies on. K-fold cross-fitting is therefore not optional
-here; it is what makes the guarantees meaningful.
+here
+it is what makes the guarantees meaningful.
 """
 from __future__ import annotations
 
@@ -61,7 +62,10 @@ def cross_fit(X: np.ndarray, T: np.ndarray, Y: np.ndarray,
     T = np.asarray(T).astype(int)
     Y = np.asarray(Y, dtype=float)
     n = len(Y)
-    mu0 = np.zeros(n); mu1 = np.zeros(n); e = np.zeros(n); folds = np.zeros(n, int)
+    mu0 = np.zeros(n)
+    mu1 = np.zeros(n)
+    e = np.zeros(n)
+    folds = np.zeros(n, int)
 
     okw = {**LGBM_KW, **(outcome_kw or {})}
     pkw = {**LGBM_KW, **(propensity_kw or {})}
@@ -84,7 +88,8 @@ def cross_fit(X: np.ndarray, T: np.ndarray, Y: np.ndarray,
 
 def overlap_diagnostics(e: np.ndarray, T: np.ndarray) -> dict:
     """Numbers a reviewer will ask for: how badly does positivity hold?"""
-    e = np.asarray(e); T = np.asarray(T).astype(int)
+    e = np.asarray(e)
+    T = np.asarray(T).astype(int)
     return {
         "e_min": float(e.min()),
         "e_max": float(e.max()),
@@ -92,5 +97,6 @@ def overlap_diagnostics(e: np.ndarray, T: np.ndarray) -> dict:
         "share_e_above_0.95": float((e > 0.95).mean()),
         "treated_mean_e": float(e[T == 1].mean()) if (T == 1).any() else float("nan"),
         "control_mean_e": float(e[T == 0].mean()) if (T == 0).any() else float("nan"),
-        "ess_treated": float((e[T == 1] ** -1).sum() ** 2 / ((e[T == 1] ** -2).sum() + 1e-12)),
+        "ess_treated": float((e[T == 1] ** -1).sum() ** 2
+                             / ((e[T == 1] ** -2).sum() + 1e-12)),
     }

@@ -19,7 +19,7 @@ import pandas as pd
 from .causal.learners import PREDICTIVE_ONLY, REGISTRY, build
 from .causal.predictive_baseline import PredictiveYieldBaseline
 from .certify.cmsr import CMSRCertifier
-from .config import ARTIFACTS, CertificationConfig, RunConfig
+from .config import ARTIFACTS
 from .data import schema as sch
 from .data.loader import LoadResult, load
 from .data.preprocess import DesignSpec, build_contrast
@@ -46,7 +46,7 @@ class PipelineOptions:
     outdir: Path = ARTIFACTS
     quick: bool = False
 
-    def resolved(self) -> "PipelineOptions":
+    def resolved(self) -> PipelineOptions:
         if self.quick:
             self.confounding_sweep = (0.0,)
             self.leave_one_region_out = False

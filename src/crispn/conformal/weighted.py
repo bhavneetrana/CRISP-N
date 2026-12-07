@@ -36,10 +36,25 @@ CLF_KW = dict(n_estimators=400, learning_rate=0.05, num_leaves=31,
 
 @dataclass
 class ShiftWeights:
-    """Likelihood-ratio weights from a cross-fitted domain classifier."""
+    """Likelihood-ratio weights from a cross-fitted domain classifier.
+
+    The classifier also answers a prior question: **is the likelihood ratio
+    defined at all?** Covariate-shift correction assumes source and target
+    overlap in covariate space. If a classifier can tell them apart almost
+    perfectly, there is no region of the space where both appear, the ratio
+    diverges, and no reweighting can rescue the transfer.
+
+    That case is not hypothetical here. Including a region indicator among the
+    covariates makes source and target perfectly separable by construction, so
+    every weight pins to the same clip bound and reweighting silently becomes a
+    no-op - the failure looks like success. ``overlap_ok`` detects this and the
+    certifier abstains instead.
+    """
     seed: int = 0
     clip: tuple[float, float] = (0.02, 0.98)
     max_weight: float = 50.0
+    auc_limit: float = 0.95
+    """AUC above which source and target are treated as non-overlapping."""
 
     def fit(self, X_source: np.ndarray, X_target: np.ndarray):
         Xs = np.asarray(X_source, float)
@@ -52,7 +67,21 @@ class ShiftWeights:
         self.clf_.fit(X, d)
         self.ratio_const_ = len(Xs) / max(len(Xt), 1)
         self.auc_ = _auc(d, probs)
+        # Share of calibration rows whose weight sits on the clip bound. When
+        # almost all of them do, the weights carry no information.
+        p_src = np.clip(probs[:len(Xs)], *self.clip)
+        self.share_clipped_ = float(
+            ((p_src <= self.clip[0] + 1e-9) | (p_src >= self.clip[1] - 1e-9)).mean())
+        self.overlap_ok_ = bool(
+            np.isfinite(self.auc_) and self.auc_ < self.auc_limit
+            and self.share_clipped_ < 0.90)
         return self
+
+    @property
+    def diagnostics(self) -> dict:
+        return {"domain_auc": self.auc_,
+                "share_clipped": getattr(self, "share_clipped_", float("nan")),
+                "overlap_ok": getattr(self, "overlap_ok_", False)}
 
     def weights(self, X: np.ndarray) -> np.ndarray:
         p = np.clip(self.clf_.predict_proba(np.asarray(X, float))[:, 1], *self.clip)
@@ -61,12 +90,14 @@ class ShiftWeights:
 
 
 def _auc(y: np.ndarray, s: np.ndarray) -> float:
-    y = np.asarray(y); s = np.asarray(s)
+    y = np.asarray(y)
+    s = np.asarray(s)
     pos, neg = s[y == 1], s[y == 0]
     if len(pos) == 0 or len(neg) == 0:
         return float("nan")
     order = np.argsort(np.r_[pos, neg])
-    ranks = np.empty(len(order), float); ranks[order] = np.arange(1, len(order) + 1)
+    ranks = np.empty(len(order), float)
+    ranks[order] = np.arange(1, len(order) + 1)
     return float((ranks[:len(pos)].sum() - len(pos) * (len(pos) + 1) / 2)
                  / (len(pos) * len(neg)))
 

@@ -148,6 +148,7 @@ class CMSRCertifier:
         self.with_individual_bounds = with_individual_bounds
         self.models_: dict[float, DoseModel] = {}
         self.diagnostics_: list[dict] = []
+        self.shift_diagnostics_: dict[float, dict] = {}
 
     # ------------------------------------------------------------------ fit
     def fit(self, df: pd.DataFrame, numeric: list[str],
@@ -294,9 +295,23 @@ class CMSRCertifier:
         for j, dose in enumerate(doses):
             m = self.models_[dose]
             tau_hat[:, j] = m.learner.predict_cate(X)
-            upper[:, j] = m.subgroups.upper_for(X)
             if j == 0:
                 leaf = m.subgroups.assign(X)
+
+            if weighted and m.calib_X is not None:
+                # Shift weighting applies to the CLASS bound, which is what
+                # drives CMSR. Weighting only the individual conformal bound
+                # would leave the certificate itself uncorrected.
+                shift_g = ShiftWeights(seed=self.seed).fit(m.calib_X, X)
+                self.shift_diagnostics_[dose] = shift_g.diagnostics
+                if shift_g.overlap_ok_:
+                    upper[:, j] = m.subgroups.upper_weighted(X, shift_g.weights)
+                else:
+                    # No covariate overlap: the likelihood ratio is undefined,
+                    # so the transfer is not identified and the field abstains.
+                    upper[:, j] = np.inf
+            else:
+                upper[:, j] = m.subgroups.upper_for(X)
 
             if m.conformal is not None:
                 if weighted and m.calib_X is not None:

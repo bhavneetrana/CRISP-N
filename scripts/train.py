@@ -19,11 +19,11 @@ import joblib
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from crispn.certify.cmsr import CMSRCertifier          # noqa: E402
+from crispn.certify.cmsr import CMSRCertifier  # noqa: E402
 from crispn.config import ARTIFACTS, CertificationConfig  # noqa: E402
-from crispn.data import schema as sch                   # noqa: E402
-from crispn.data.loader import load                     # noqa: E402
-from crispn.data.synthetic import SyntheticSpec         # noqa: E402
+from crispn.data import schema as sch  # noqa: E402
+from crispn.data.loader import load  # noqa: E402
+from crispn.data.synthetic import SyntheticSpec  # noqa: E402
 
 CATEGORICAL = ["region", "variety_type", "year"]
 

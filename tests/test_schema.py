@@ -1,5 +1,4 @@
 """The schema layer is where silent data bugs enter, so it is tested hardest."""
-import pandas as pd
 
 from crispn.data import schema as sch
 

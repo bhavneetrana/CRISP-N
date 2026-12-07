@@ -34,7 +34,7 @@ from pydantic import BaseModel, Field
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from crispn.data import schema as sch           # noqa: E402
+from crispn.data import schema as sch  # noqa: E402
 from crispn.nano.substitution import NanoScenario  # noqa: E402
 
 log = logging.getLogger("crispn.api")

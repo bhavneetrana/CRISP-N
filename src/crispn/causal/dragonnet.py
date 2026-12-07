@@ -104,7 +104,9 @@ class DragonNet:
         n_val = max(int(cfg.val_fraction * n), 256) if n > 2000 else int(0.2 * n)
         val_idx, tr_idx = idx[:n_val], idx[n_val:]
 
-        to_t = lambda a: torch.as_tensor(a)
+        def to_t(a):
+            return torch.as_tensor(a)
+
         Xtr, Ttr, Ytr = to_t(X[tr_idx]), to_t(T[tr_idx]), to_t(Yz[tr_idx])
         Xva, Tva, Yva = to_t(X[val_idx]), to_t(T[val_idx]), to_t(Yz[val_idx])
 
@@ -136,7 +138,9 @@ class DragonNet:
                 loss_tr = ((y_pert - yb) ** 2).mean()
 
                 loss = loss_y + cfg.alpha_treatment * loss_t + cfg.beta_targeted * loss_tr
-                opt.zero_grad(); loss.backward(); opt.step()
+                opt.zero_grad()
+                loss.backward()
+                opt.step()
 
             self.net.eval()
             with torch.no_grad():

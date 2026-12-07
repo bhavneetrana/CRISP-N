@@ -7,7 +7,8 @@ import pandas as pd
 
 def pehe(tau_hat: np.ndarray, tau_true: np.ndarray) -> float:
     """Root mean squared error on the conditional effect."""
-    tau_hat = np.asarray(tau_hat, float); tau_true = np.asarray(tau_true, float)
+    tau_hat = np.asarray(tau_hat, float)
+    tau_true = np.asarray(tau_true, float)
     return float(np.sqrt(np.mean((tau_hat - tau_true) ** 2)))
 
 
@@ -34,7 +35,8 @@ def toc_curve(tau_hat: np.ndarray, tau_true: np.ndarray,
     i.e. best cut candidates). At each prefix q the mean *true* effect is
     reported. A useful model keeps that curve well below the overall mean.
     """
-    tau_hat = np.asarray(tau_hat, float); tau_true = np.asarray(tau_true, float)
+    tau_hat = np.asarray(tau_hat, float)
+    tau_true = np.asarray(tau_true, float)
     order = np.argsort(tau_hat)
     rows = []
     for q in np.linspace(0.05, 1.0, n_points):

@@ -8,7 +8,8 @@ inherits all of it, inflated further by the inverse-propensity term, so its
 conditional standard deviation on survey data is on the order of 1 t/ha. Any
 interval honestly calibrated to cover an individual pseudo-outcome at 98%
 confidence is therefore 2 t/ha wide - six times the 5% agronomic tolerance on a
-6.5 t/ha crop. Individual-level certification is not a tuning problem; it is
+6.5 t/ha crop. Individual-level certification is not a tuning problem
+it is
 ruled out by the noise.
 
 What *is* identified at useful precision is the **conditional mean** effect over
@@ -22,7 +23,8 @@ The procedure
 -------------
 1. On a *fit* split, train a CATE learner and then distil it into a shallow,
    human-readable decision tree over agronomic covariates. The tree is the
-   subgroup definition; its leaves are the field classes.
+   subgroup definition
+   its leaves are the field classes.
 2. On a *held-out calibration* split, compute each leaf's doubly-robust group
    effect and a one-sided upper confidence bound. Discovering groups and
    estimating their effects on different data is what avoids the winner's curse
@@ -39,7 +41,7 @@ refused outright rather than bounded on a handful of observations.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 import numpy as np
 import pandas as pd
@@ -67,6 +69,8 @@ class SubgroupModel:
     alpha: float
     n_tests: int
     min_leaf_for_bound: int
+    calib_X: np.ndarray | None = None
+    calib_psi: np.ndarray | None = None
 
     def assign(self, X: np.ndarray) -> np.ndarray:
         return self.tree.apply(np.asarray(X, float))
@@ -79,6 +83,56 @@ class SubgroupModel:
             b = self.bounds.get(int(lf))
             if b is not None:
                 out[i] = b.upper
+        return out
+
+    def upper_weighted(self, X_target: np.ndarray,
+                       weights_fn) -> np.ndarray:
+        """Per-row upper bound recomputed under covariate shift.
+
+        The unweighted bound assumes the calibration fields and the fields being
+        advised are drawn from the same distribution. Across regions they are
+        not, so each calibration score is reweighted by the likelihood ratio
+        ``w(x) = p_target(x) / p_source(x)`` and the leaf bound becomes a
+        Hajek-weighted mean with a weighted standard error:
+
+            mean_w = sum(w psi) / sum(w)
+            var_w  = sum(w^2 (psi - mean_w)^2) / (sum w)^2
+
+        Degrees of freedom come from the effective sample size
+        ``ESS = (sum w)^2 / sum(w^2)``, not the raw count, because a leaf whose
+        weight is concentrated on a handful of calibration fields carries far
+        less information than its row count suggests. A leaf whose ESS falls
+        below ``min_leaf_for_bound`` returns +inf and the field abstains, which
+        is the behaviour that makes a transferred certificate fail safe.
+        """
+        X_target = np.asarray(X_target, float)
+        out = np.full(len(X_target), np.inf)
+        if self.calib_X is None or self.calib_psi is None:
+            return out
+
+        w_cal = np.asarray(weights_fn(self.calib_X), float)
+        cal_leaves = self.tree.apply(self.calib_X)
+        tgt_leaves = self.tree.apply(X_target)
+        per_test_alpha = self.alpha / max(self.n_tests, 1)
+
+        for lf in np.unique(tgt_leaves):
+            m = cal_leaves == lf
+            if m.sum() < 2:
+                continue
+            w = w_cal[m]
+            psi = self.calib_psi[m]
+            sw = w.sum()
+            if sw <= 0:
+                continue
+            ess = sw ** 2 / max((w ** 2).sum(), 1e-12)
+            if ess < self.min_leaf_for_bound:
+                continue                      # too little effective information
+            mean_w = float((w * psi).sum() / sw)
+            var_w = float((w ** 2 * (psi - mean_w) ** 2).sum() / (sw ** 2))
+            se_w = float(np.sqrt(max(var_w, 0.0)))
+            df = max(ess - 1.0, 1.0)
+            t = float(stats.t.ppf(1.0 - per_test_alpha, df=df))
+            out[tgt_leaves == lf] = mean_w + t * se_w
         return out
 
     def leaf_table(self) -> pd.DataFrame:
@@ -106,11 +160,14 @@ def fit_subgroups(X_fit: np.ndarray, tau_fit: np.ndarray,
                   seed: int = 0) -> SubgroupModel:
     """Distil a CATE model into a tree, then bound each leaf on held-out data.
 
-    alpha is the *family* level; it is divided by ``n_tests`` (leaves x doses)
+    alpha is the *family* level
+    it is divided by ``n_tests`` (leaves x doses)
     before the t quantile is taken, so the full table holds simultaneously.
     """
-    X_fit = np.asarray(X_fit, float); X_cal = np.asarray(X_cal, float)
-    tau_fit = np.asarray(tau_fit, float); psi_cal = np.asarray(psi_cal, float)
+    X_fit = np.asarray(X_fit, float)
+    X_cal = np.asarray(X_cal, float)
+    tau_fit = np.asarray(tau_fit, float)
+    psi_cal = np.asarray(psi_cal, float)
     tau_cal = np.asarray(tau_cal, float)
 
     tree = DecisionTreeRegressor(
@@ -139,7 +196,8 @@ def fit_subgroups(X_fit: np.ndarray, tau_fit: np.ndarray,
 
     return SubgroupModel(tree=tree, feature_names=feature_names, bounds=bounds,
                          alpha=alpha, n_tests=n_tests,
-                         min_leaf_for_bound=min_leaf_for_bound)
+                         min_leaf_for_bound=min_leaf_for_bound,
+                         calib_X=X_cal, calib_psi=psi_cal)
 
 
 def count_leaves(X: np.ndarray, tau: np.ndarray, max_depth: int,

@@ -1,10 +1,8 @@
 """Conformal mechanics: the finite-sample correction and the shift weighting."""
 import numpy as np
 
-from crispn.conformal.split_conformal import (OneSidedConformal,
-                                              conformal_quantile)
-from crispn.conformal.weighted import (ShiftWeights,
-                                       weighted_conformal_quantile)
+from crispn.conformal.split_conformal import OneSidedConformal, conformal_quantile
+from crispn.conformal.weighted import ShiftWeights, weighted_conformal_quantile
 
 
 def test_quantile_matches_empirical_at_scale():

@@ -147,6 +147,39 @@ look safer than it is. Full derivation and every assumption:
 `artifacts/learner_comparison.csv` scores all of them against known ground truth
 on PEHE, ATE bias, Spearman rank quality and a RATE targeting score.
 
+## Headline results
+
+One run, 31,483 fields, 6 regions, tolerance 5%, confidence 90% simultaneous
+across 37 tests. Full tables and interpretation in
+[`docs/RESULTS.md`](docs/RESULTS.md).
+
+| | |
+|---|---|
+| Fields given a certificate | **81.7%** (mean certified cut 16.1%) |
+| Nitrogen released | **23.5 kg N/ha** from a mean 140 kg N/ha applied |
+| Class-level coverage | **100%** against a 90% target — conservative, as theory predicts |
+| Class-level false certification | **8.3%** against a 10% budget |
+| Over-issued vs the oracle frontier | **9.1%** — just inside the error budget |
+| Individual vs class bound width | **8.7–18.2×** — why certification is per class |
+| Certified vs blanket 25% cut | keeps **67%** of the nitrogen savings while cutting the share of fields losing >5% yield from **26.6% to 8.9%** |
+| Naive cross-region transfer | fails silently in 2 of 6 regions, at **25%** and **42%** false certification |
+| Transfer with the overlap gate | detects non-identifiability and **abstains** rather than guessing |
+
+For comparison, Coggins et al. (2025) estimated ~18 kg N/ha of headroom with no
+confidence statement. CRISP-N certifies a comparable 23.5 kg N/ha *with* a
+simultaneous 90% guarantee and an explicit list of the fields it refuses to
+advise.
+
+### A finding about the tolerance itself
+
+At INR 28/kg N and INR 23,000/t paddy, a 20% cut releases about INR 784/ha of
+urea while the yield at risk under a 5% tolerance is worth roughly INR
+7,500/ha. The break-even tolerance is **0.52%** — about **9.5× tighter** than
+the agronomic equivalence margin. So describing partial nano-urea substitution
+as "equivalent within ±5%" is statistically fair and economically misleading at
+the farm level, and the gains from cutting nitrogen fall mainly to the subsidy
+bill and to avoided N₂O rather than to the farmer. See `break_even_tolerance()`.
+
 ## Results you can check
 
 Everything lands in `artifacts/` as CSV plus one `report.json`.
@@ -165,7 +198,8 @@ Everything lands in `artifacts/` as CSV plus one `report.json`.
 ## An inconvenient finding, reported anyway
 
 Under unconfoundedness, the predictive baseline is **not** biased — on the
-benchmark it recovers the true 25%-cut effect to within 0.3%. The appealing
+benchmark it recovers the true 25%-cut effect to within 0.4%, and it outscores
+every causal learner on PEHE and targeting. The appealing
 headline "causal beats predictive" does not survive contact with the data when
 the recorded covariates genuinely close the backdoor. What the causal machinery
 buys is not a better point estimate but a *valid bound*.
@@ -190,7 +224,7 @@ src/crispn/
 api/         FastAPI service + dependency-free web UI
 scripts/     run_pipeline.py, train.py
 data/        provenance, dataset card, schema (no survey data committed)
-docs/        METHODOLOGY, INNOVATION, PAPER_OUTLINE, DEPLOYMENT
+docs/        METHODOLOGY, INNOVATION, RESULTS, PAPER_OUTLINE, DEPLOYMENT
 tests/       ~55 tests incl. the sign convention and the overlap regression
 ```
 

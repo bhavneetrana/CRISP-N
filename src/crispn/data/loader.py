@@ -15,7 +15,6 @@ import logging
 from dataclasses import dataclass, field
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 
 from ..config import CIMMYT_CANDIDATES, DATA_RAW
@@ -47,7 +46,8 @@ class LoadResult:
         lines = [
             f"source        : {self.source}",
             f"path          : {self.path or '-'}",
-            f"rows x cols   : {self.frame.shape[0]:,} x {self.frame.shape[1]}",
+            f"rows x cols   : {self.frame.shape[0]:,}"
+            f" x {self.frame.shape[1]}",
             f"regions       : {self.frame[sch.REGION].nunique()}",
             f"confounders   : {len(self.confounders)}",
             f"effect mods   : {len(self.effect_modifiers)}",
@@ -100,7 +100,8 @@ def _basic_filters(df: pd.DataFrame, notes: list[str]) -> pd.DataFrame:
     df = df[(df[sch.OUTCOME] > 0.2) & (df[sch.OUTCOME] < 16.0)]
     df = df[(df[sch.TREATMENT] > 0) & (df[sch.TREATMENT] < 500)]
     if before != len(df):
-        notes.append(f"dropped {before - len(df):,} rows failing range/missingness filters")
+        notes.append(f"dropped {before - len(df):,} rows failing "
+                     "range/missingness filters")
     return df.reset_index(drop=True)
 
 

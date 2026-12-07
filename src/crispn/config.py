@@ -100,7 +100,8 @@ class RunConfig:
     seed: int = 20261207
     n_folds: int = 5
     calibration_fraction: float = 0.30
-    learners: tuple[str, ...] = ("dragonnet", "causal_forest", "dr_lgbm", "xgb_difference")
+    learners: tuple[str, ...] = (
+        "dragonnet", "causal_forest", "dr_lgbm", "xgb_difference")
     certification: CertificationConfig = field(default_factory=CertificationConfig)
     contrast: ContrastConfig = field(default_factory=ContrastConfig)
     nano: NanoUreaEvidence = field(default_factory=NanoUreaEvidence)

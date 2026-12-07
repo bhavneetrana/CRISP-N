@@ -163,7 +163,7 @@ class DesignSpec:
     @classmethod
     def fit(cls, frame: pd.DataFrame, numeric: list[str],
             categorical: list[str] | None = None,
-            max_levels: int = 40) -> "DesignSpec":
+            max_levels: int = 40) -> DesignSpec:
         categorical = [c for c in (categorical or []) if c in frame.columns]
         numeric = [c for c in numeric if c in frame.columns]
 
@@ -231,6 +231,7 @@ def design(frame: pd.DataFrame, numeric: list[str],
     return spec.transform(frame), spec.names
 
 
-def trim_by_propensity(p: np.ndarray, cfg: ContrastConfig = ContrastConfig()) -> np.ndarray:
+def trim_by_propensity(p: np.ndarray,
+                       cfg: ContrastConfig = ContrastConfig()) -> np.ndarray:
     """Boolean keep-mask enforcing the positivity/overlap assumption."""
     return (p > cfg.trim_propensity) & (p < 1.0 - cfg.trim_propensity)

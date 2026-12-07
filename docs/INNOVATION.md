@@ -81,12 +81,28 @@ capacity.
 
 Cross-region generalisation is a known weak point: a 2025 out-of-distribution
 benchmark over 1,200+ US counties reports prior yield models failing across
-regions, some with negative R². CRISP-N applies covariate-shift-weighted
-conformal calibration (Tibshirani et al., 2019) with a cross-fitted domain
-classifier, so a certificate calibrated in five regions can be used in a sixth
-with the weighting that validity requires — and when the target field lies
-outside the source support, the weighted quantile goes infinite and the method
-abstains. Leave-one-region-out results are reported with and without weighting.
+regions, some with negative R². CRISP-N applies covariate-shift weighting
+(Tibshirani et al., 2019) with a cross-fitted domain classifier to the **class
+bound itself** — not merely to a side quantity — using a Hájek-weighted mean
+and an effective sample size in place of the row count.
+
+The measured result justifies the machinery. Naive transfer issues certificates
+on 86–96% of fields in two of six held-out regions while getting **25% and 42%
+of classes wrong**, and it fails silently: those certificates are
+indistinguishable from the sound ones.
+
+The weighting alone would not have caught it. With a region indicator among the
+covariates the domain classifier reaches AUC 1.00, every calibration weight pins
+to the same clip bound, and reweighting degenerates into exactly the unweighted
+calculation — the failure disguises itself as success. CRISP-N therefore gates on
+overlap: AUC and the share of clipped weights decide whether the likelihood
+ratio is defined at all, and when it is not, the certifier abstains on every
+field rather than extrapolating. Drop the region indicator so overlap can exist
+and transfer becomes real but expensive — 28% of fields certified at a 4.1% mean
+cut with zero false certification, against 81.7% at 16.1% in-sample.
+
+The contribution is therefore not "weighted conformal applied to agronomy" but a
+transfer path that **knows when it is not identified**.
 
 ### 5. An honest nano-urea layer
 `src/crispn/nano/substitution.py`
