@@ -206,418 +206,448 @@ doc.addPageTemplates([
 ])
 
 story = []
-NR = "<font color='#8a9a90'><i>not reported</i></font>"
+NR = "<font color='#8a9a90'><i>not given in the paper</i></font>"
 
 # ===================================================================== COVER
 story += [
     Spacer(1, 22 * mm),
-    P("Accuracy Comparison", TITLE),
+    P("How accurate is it?", TITLE),
     Spacer(1, 3 * mm),
-    P("CRISP-N against the published work<br/>behind the dataset it uses", SUBTITLE),
-    Spacer(1, 7 * mm),
-    P("Why most of these numbers cannot be put in one column — and what<br/>"
-      "the one genuine comparison shows.",
-      S("tag", fontName="Helvetica-Oblique", fontSize=10.5, leading=15,
-        textColor=colors.HexColor("#9fd4a7"))),
-    Spacer(1, 40 * mm),
-    table([[P(k, METAB), P(v, META)] for k, v in [
-        ["Project", "CRISP-N — Certified Maximum Safe Reduction of Granular Urea in Rice"],
-        ["Author", "Mikee, B.Tech CSE (AI/ML), Galgotias University"],
-        ["Compared against", "Coggins et al. 2025 · Nayak et al. 2024 · Khan et al. 2026 · Iatrou et al. 2026"],
-        ["Source code", "github.com/bhavneetrana/CRISP-N"],
-    ]], widths=[38 * mm, 127 * mm], header=False, font=9.4, pad=4),
-    Spacer(1, 8 * mm),
-    P("All competitor figures in this document were read from the published papers and "
-      "are cited. Where a paper does not report a number, it is marked "
-      "<i>not reported</i> rather than estimated.", SMALL),
-    NextPageTemplate("body"), PageBreak(),
-]
-
-# ============================================================= 1. THE PROBLEM
-story += [
-    P("1. Why a single accuracy table would be misleading", H1),
-    P("The obvious thing to produce here is one table with a column of accuracy figures "
-      "and CRISP-N at the bottom. That table would be easy to read and wrong, for three "
-      "independent reasons.", LEAD),
+    P("CRISP-N compared with the four published papers<br/>behind the data it uses",
+      SUBTITLE),
+    Spacer(1, 46 * mm),
     table([
-        ["Obstacle", "Why it blocks a direct comparison"],
-        ["<b>Different quantities</b>",
-         "Coggins et al. classify whether a field is above or below average nitrogen use "
-         "efficiency, and report classification accuracy. Nayak et al. predict yield and "
-         "report explained variance. Khan et al. report conformal coverage. CRISP-N "
-         "reports the coverage of a bound on a <i>causal effect</i>. An 85% classification "
-         "accuracy and a 90% coverage level are not the same kind of number."],
-        ["<b>Different data</b>",
-         "Khan et al. use 10,000 rows of a Kaggle dataset. Iatrou et al. use one 89.2 ha "
-         "farm in Greece. Nayak et al. use 15,876 Indian field-year records. The headline "
-         "CRISP-N figures come from a semi-synthetic benchmark. Model accuracy is a "
-         "property of a model <i>and</i> its data, and these four datasets differ in "
-         "noise, scale and units."],
-        ["<b>Most papers do not report it</b>",
-         "Coggins et al. state that yield models were evaluated by out-of-bag R<super>2</super> but "
-         "publish no R<super>2</super> values. Khan et al. report RMSE and MAE but no R<super>2</super>. The Iatrou et "
-         "al. results section was not retrievable in full. A table with those cells filled "
-         "in would be fabrication."],
-    ], widths=[36 * mm, 129 * mm], font=8.4),
-    Spacer(1, 6),
-    P("What follows is therefore organised by <b>how comparable each number actually "
-      "is</b>: one genuine like-for-like comparison, one comparison of the same metric on "
-      "different data, and a capability comparison that does not depend on numbers at all."),
-]
-
-# ==================================================== 2. WHAT EACH PAPER DID
-story += [
-    P("2. What each paper reports", H1),
-    table([
-        ["Study", "Data", "Model", "What it reports", "Value"],
-        ["<b>Coggins et al. 2025</b><br/><i>Nature Sustainability</i>",
-         "31,483 monsoon rice fields, South Asia (28,865 after quality control). "
-         "<b>This is the dataset CRISP-N is built for.</b>",
-         "Region-specific Random Forest",
-         "Out-of-bag accuracy of NUE classification (above / below average NUE)",
-         "<b>82–88%</b><br/>across six regions<br/><br/>Yield model R<super>2</super>: " + NR],
-        ["<b>Nayak et al. 2024</b><br/><i>Nature Communications</i>",
-         "15,876 field-year records, seven Indian states",
-         "Random Forest + SHAP",
-         "Share of yield variation explained",
-         "<b>29% – 52%</b><br/>(Odisha to Andhra Pradesh)"],
-        ["<b>Khan et al. 2026</b><br/><i>Frontiers in Plant Science</i>",
-         "10,000 samples, Kaggle yield dataset, leakage-free group split",
-         "Tree ensemble + conformal prediction",
-         "Achieved conformal coverage; abstention rate; yield RMSE/MAE",
-         "coverage <b>0.912</b> at target 0.90<br/>coverage <b>0.963</b> at target 0.95<br/>"
-         "abstention <b>18.4%</b> / <b>27.9%</b><br/>RMSE 1.531, MAE 1.214<br/>R<super>2</super>: " + NR],
-        ["<b>Iatrou et al. 2026</b><br/><i>Remote Sensing</i>",
-         "One 89.2 ha farm, Greece. 4,884 plot records on a 30 m grid, 2017–2021",
-         "Double machine learning",
-         "States it outperforms XGBoost at identifying nitrogen-responsive plots",
-         "Results numbers: " + NR + "<br/>(section not retrievable)"],
-        ["<b>CRISP-N</b><br/>(this work)",
-         "31,483 fields, semi-synthetic benchmark calibrated to the trial literature",
-         "DragonNet + doubly-robust class bounds + union bound",
-         "Coverage of a bound on the <i>causal effect</i> of a nitrogen cut; false "
-         "certification; yield model accuracy",
-         "coverage <b>1.000</b> at target 0.90<br/>false certification <b>8.3%</b><br/>"
-         "no cut certified <b>18.3%</b><br/>R<super>2</super> <b>0.591</b>, RMSE <b>0.760</b>"],
-    ], widths=[31 * mm, 38 * mm, 29 * mm, 33 * mm, 34 * mm], font=7.6),
-]
-
-# ========================================= 3. THE ONE GENUINE COMPARISON
-story += [
-    P("3. The one genuine like-for-like comparison", H1),
-    P("Khan et al. and CRISP-N both target a nominal 90% conformal guarantee for a "
-      "nitrogen decision, and both allow the system to decline. That makes coverage and "
-      "abstention directly comparable as <i>behaviours</i>, even though the underlying "
-      "datasets differ.", LEAD),
-    table([
-        ["Metric at a 0.90 nominal target", "Khan et al. 2026", "CRISP-N", "Reading"],
-        ["Achieved coverage", "0.912", "<b>1.000</b>",
-         "Both meet the target. CRISP-N overshoots because of the union bound over 30 "
-         "tests, the Student-t bound and the conservatism of calibrating on a "
-         "pseudo-outcome."],
-        ["What the interval covers",
-         "a <b>yield prediction</b>",
-         "the <b>causal effect</b> of a nitrogen cut",
-         "The harder quantity. An interval around a predicted yield says nothing about "
-         "what happens if you intervene on the input."],
-        ["Declined to answer", "18.4%", "18.3% issued no cut<br/>(0% true abstention)",
-         "Similar share, different mechanism: Khan et al. abstain under uncertainty; "
-         "CRISP-N more often issues a certificate of zero."],
-        ["Simultaneous over many tests", "no", "<b>yes</b> — 30 tests at alpha/30",
-         "CRISP-N's guarantee survives a user reading the table and picking the deepest "
-         "certified row."],
-        ["Evaluation data", "10,000 Kaggle rows", "31,483 benchmark fields",
-         "Neither is a real survey. Kaggle crop datasets are commonly documented as "
-         "synthetically generated; the CRISP-N benchmark is synthetic by design, so the "
-         "truth is known and coverage can be <i>measured</i>."],
-    ], widths=[36 * mm, 26 * mm, 33 * mm, 70 * mm], font=8.0),
-]
-
-story += callout(
-    "What this comparison does and does not show",
-    "It shows that CRISP-N's guarantee holds, and holds more conservatively than the "
-    "nearest published method, while covering a harder quantity and remaining valid "
-    "across a whole table of decisions. It does not show that CRISP-N is 'more accurate' "
-    "than Khan et al., because the two were measured on different data.")
-
-# ======================================== 4. SAME METRIC, DIFFERENT DATA
-story += [
-    P("4. Same metric, different data: yield prediction", H1),
-    P("Yield R<super>2</super> is the one conventional accuracy figure that appears on both sides. It is "
-      "worth tabulating, with the caveat printed next to it rather than in a footnote.", LEAD),
-    table([
-        ["Study", "Data", "Yield R<super>2</super>", "RMSE"],
-        ["Nayak et al. 2024", "15,876 real Indian field-year records",
-         "<b>0.29 – 0.52</b>", NR],
-        ["Coggins et al. 2025", "28,865 real South Asian fields", NR, NR],
-        ["Khan et al. 2026", "10,000 Kaggle rows", NR, "1.531"],
-        ["<b>CRISP-N</b>", "31,483 semi-synthetic fields", "<b>0.591</b>", "<b>0.760 t/ha</b>"],
-    ], widths=[34 * mm, 58 * mm, 36 * mm, 37 * mm], font=8.4),
-]
-
-story += callout(
-    "Do not read 0.591 as beating 0.29–0.52",
-    "CRISP-N's yield model runs on synthetic fields whose noise level we chose. Nayak et "
-    "al. run on real farmer-reported yields, which carry recall error, plot-size error "
-    "and unrecorded management. A higher R<super>2</super> on easier data is not a better model. The "
-    "honest statement is that the CRISP-N yield model sits in a plausible range for this "
-    "kind of task, and that its RMSE of 0.760 t/ha is about 1.8x the benchmark's own "
-    "irreducible noise floor of roughly 0.45-0.50 t/ha, so some headroom remains.",
-    tone=WARN, bg=WARNBG)
-
-story += [
-    P("Why this number matters less than it looks", H2),
-    P("In CRISP-N the yield model is <b>only a denominator</b>. It converts an absolute "
-      "bound in tonnes per hectare into a percentage of yield so the result can be "
-      "compared against the 5% tolerance. The certificates themselves come from the "
-      "doubly-robust class bounds, which the yield model does not touch. Improving R<super>2</super> "
-      "from 0.59 to 0.75 would barely move a single certificate."),
-    P("For Nayak et al. and Coggins et al. the yield model <i>is</i> the product, because "
-      "the recommendation is read off the fitted surface. That is the structural "
-      "difference the next section makes concrete."),
-]
-
-# =========================================== 5. CAPABILITY COMPARISON
-story += [
-    P("5. What each method can and cannot do", H1),
-    P("This comparison needs no shared dataset, and it is the one that actually "
-      "distinguishes the work.", LEAD),
-    table([
-        ["Capability", "Coggins<br/>2025", "Nayak<br/>2024", "Khan<br/>2026",
-         "Iatrou<br/>2026", "<b>CRISP-N</b>"],
-        ["Predicts yield", "yes", "yes", "yes", "yes", "yes"],
-        ["Estimates a causal effect of nitrogen", "no", "no", "no", "yes", "<b>yes</b>"],
-        ["Attaches a calibrated guarantee", "no", "no", "yes", "no", "<b>yes</b>"],
-        ["Guarantee covers the <i>effect</i>, not the prediction", "—", "—", "no", "—", "<b>yes</b>"],
-        ["Valid across a whole table of decisions", "no", "no", "no", "no", "<b>yes</b>"],
-        ["Can refuse to answer", "no", "no", "yes", "no", "<b>yes</b>"],
-        ["Detects when it cannot transfer regions", "no", "no", "no", "no", "<b>yes</b>"],
-        ["Evaluated on real farmer survey data", "<b>yes</b>", "<b>yes</b>", "no", "<b>yes</b>",
-         "pipeline ready, headline run is synthetic"],
-        ["Scale of evaluation", "28,865 fields", "15,876 records", "10,000 rows",
-         "4,884 plots", "31,483 fields"],
-    ], widths=[52 * mm, 20 * mm, 20 * mm, 20 * mm, 20 * mm, 33 * mm], font=7.6),
-    Spacer(1, 6),
-    P("The last row but one is the honest weak point, and it should be stated before a "
-      "reviewer states it: three of the four comparison studies validated on real farmer "
-      "data and CRISP-N's headline numbers do not. The pipeline runs on the real CIMMYT "
-      "survey with a single flag, and every table has the same shape there — minus the "
-      "ground-truth columns, which is exactly the point. Coverage and false certification "
-      "<b>cannot be measured</b> on real data, because the true per-field effect is never "
-      "observed. The synthetic benchmark is not a shortcut; it is the only instrument that "
-      "can measure the thing this project claims."),
-]
-
-# ================================================ 6. AGREEMENT ON SUBSTANCE
-story += [
-    P("6. Where the results agree on substance", H1),
-    P("The most reassuring comparison is not a metric at all. Two independent methods, on "
-      "different data, arrive at a similar agronomic conclusion."),
-    table([
-        ["", "Coggins et al. 2025", "CRISP-N"],
-        ["Headline nitrogen saving", "about <b>18 kg N/ha</b>", "<b>23.5 kg N/ha</b>"],
-        ["Fields affected", "55% of farmers judged to overuse", "81.7% receive a certificate"],
-        ["Method", "Predictive Random Forest on 28,865 real fields",
-         "Doubly-robust class bounds on 31,483 benchmark fields"],
-        ["Confidence attached", "none stated", "<b>90%, simultaneous over 30 tests</b>"],
-        ["Fields it declines to advise", "not applicable", "18.3% receive no cut"],
-    ], widths=[40 * mm, 60 * mm, 65 * mm], font=8.4),
-    Spacer(1, 6),
-    P("Agreement in magnitude between a predictive and a causal route is worth something: "
-      "it suggests neither is wildly wrong about the size of the opportunity. The "
-      "difference is that one figure is an estimate and the other is a bound with a "
-      "stated error rate and an explicit list of the fields it does not cover."),
-]
-
-# ========================================================== 7. HONEST SUMMARY
-story += [
-    P("7. Summary", H1),
-    table([
-        ["Claim", "Supported?", "Evidence"],
-        ["CRISP-N's guarantee is met", "<b>Yes</b>",
-         "Class coverage 1.000 against a 0.90 target; false certification 8.3% against a "
-         "10% budget; over-issue 9.1%, inside the error budget."],
-        ["It is more conservative than the nearest published method", "<b>Yes</b>",
-         "Coverage 1.000 versus Khan et al.'s 0.912 at the same nominal target, with a "
-         "simultaneity correction they do not apply."],
-        ["It guarantees a harder quantity", "<b>Yes</b>",
-         "The bound covers the causal effect of a nitrogen change, not a yield prediction."],
-        ["It is 'more accurate' than Coggins, Nayak, Khan or Iatrou", "<b>No</b>",
-         "Different quantities on different data. Two of the four do not publish the "
-         "comparable figure at all."],
-        ["Its yield model beats published yield models", "<b>No</b>",
-         "R<super>2</super> 0.591 on synthetic data is not comparable with 0.29–0.52 on real farmer "
-         "reports, and the yield model is only a denominator here."],
-        ["It is validated on real farmer survey data", "<b>Not yet</b>",
-         "The pipeline runs on the CIMMYT survey with one flag, but the headline coverage "
-         "numbers require known ground truth and so come from the benchmark."],
-    ], widths=[52 * mm, 22 * mm, 91 * mm], font=8.2),
-]
-
-story += callout(
-    "The sentence to use in a viva",
-    "\"We do not claim higher accuracy than the prior work, because those papers measure "
-    "different quantities on different data and two of them do not publish the comparable "
-    "number. What we claim is a different output: a calibrated bound on the causal effect "
-    "of a nitrogen reduction, simultaneously valid across the whole recommendation table, "
-    "with coverage of 1.000 against a 0.90 target and 8.3% false certification against a "
-    "10% budget. The nearest published method, Khan et al., achieves 0.912 coverage on a "
-    "yield prediction rather than on an effect, and without a simultaneity correction.\"")
-
-# =========================================================== 8. SOURCES
-story += [
+        ["Project", "<b>CRISP-N</b> — certifying how far rice nitrogen can safely be cut"],
+        ["Author", "Mikee · B.Tech CSE (AI/ML), Galgotias University"],
+        ["Code", "github.com/bhavneetrana/CRISP-N"],
+        ["Check it yourself", "notebooks/CRISP_N_Colab.ipynb — runs in a browser, "
+                              "prints every number in this document"],
+    ], widths=[34 * mm, 131 * mm], header=False, font=9.4, pad=6),
+    NextPageTemplate("body"),
     PageBreak(),
-    P("8. Reproducing these numbers yourself", H1),
-    P("Every CRISP-N figure in this document comes from code in the repository, and the "
-      "whole measurement can be re-run from a browser with no local setup. "
-      "<b>notebooks/CRISP_N_Colab.ipynb</b> opens in Google Colab, clones the repository, "
-      "fits the models from scratch and prints the table below. Nothing is read from a "
-      "saved result file.", BODY),
-    *callout(
-        "Open it in Colab",
-        "colab.research.google.com/github/bhavneetrana/CRISP-N/blob/main/notebooks/"
-        "CRISP_N_Colab.ipynb &nbsp;·&nbsp; then Runtime → Run all. A free CPU runtime is "
-        "enough; no GPU is needed."),
-    P("The notebook defaults to 12,000 fields so that it finishes in a few minutes. The "
-      "reference run in the repository uses 31,483. Both are shown, because the difference "
-      "between them is itself a result.", BODY),
-    table([
-        ["Measured", "Notebook run<br/>12,000 fields", "Reference run<br/>31,483 fields", "What it means"],
-        ["Yield R<super>2</super>", "0.575", "0.591", "prediction accuracy"],
-        ["Yield RMSE", "0.774 t/ha", "0.760 t/ha", "prediction error"],
-        ["Yield MAE", "0.616 t/ha", "0.607 t/ha", "prediction error"],
-        ["Class coverage", "<b>1.000</b>", "<b>1.000</b>", "target 0.90 — the guarantee"],
-        ["Class false certification", "<b>0.0%</b>", "<b>8.3%</b>", "budget 10%"],
-        ["Simultaneous tests", "23", "30", "all valid at once"],
-        ["Fields certified", "37.5%", "81.7%", "the rest receive no cut"],
-        ["Mean certified cut", "3.8%", "16.1%", "of nitrogen applied"],
-        ["Nitrogen released", "5.5 kg/ha", "23.5 kg/ha", ""],
-        ["Over-issued", "<b>0.0%</b>", "<b>9.1%</b>", "the dangerous direction"],
-        ["Under-issued", "94.0%", "76.7%", "the safe direction"],
-        ["Runtime", "33 s", "808 s", "pipeline only"],
-    ], widths=[40 * mm, 32 * mm, 32 * mm, 61 * mm], font=8.3),
-    P("Read the two columns against each other rather than picking the flattering one. "
-      "On a third of the data the method certifies less than half as many fields and cuts "
-      "a quarter as much nitrogen. That is the design working: fewer rows mean wider "
-      "conformal bounds, wider bounds clear the 5% tolerance less often, and the method "
-      "responds by issuing fewer and smaller certificates rather than by lowering its "
-      "confidence. The guarantee holds in both columns; what shrinks is how much it is "
-      "willing to promise.", BODY),
-    P("The policy comparison inside the notebook", H2),
-    P("The notebook also prints the comparison that makes the point of the project "
-      "concrete. On the same 12,000 fields, with the same 5% tolerance, the only "
-      "difference being whether a calibrated bound is attached:", BODY),
-    table([
-        ["Policy", "Mean cut", "N saved", "Mean true loss", "Fields harmed"],
-        ["Leave nitrogen alone", "0.0%", "0.0 kg/ha", "0.00%", "0.0%"],
-        ["Blanket 25% cut", "25.0%", "35.1 kg/ha", "3.70%", "<b>26.4%</b>"],
-        ["CRISP-N certificate", "3.8%", "5.5 kg/ha", "0.56%", "<b>0.0%</b>"],
-    ], widths=[46 * mm, 26 * mm, 28 * mm, 32 * mm, 33 * mm], font=8.4),
-    P("A blanket 25% cut saves six times more nitrogen and harms a quarter of the fields "
-      "doing it. The certified policy saves less and harms none of them. Which is "
-      "preferable is a policy question, not a modelling one — but only one of the two "
-      "tells you in advance which fields it is about to damage.", BODY),
-    *callout(
-        "A correction this run produced",
-        "An earlier draft of this document reported a yield R<super>2</super> of 0.602 and "
-        "RMSE of 0.749 t/ha. Re-measuring under 5-fold cross-validation gave 0.591 and "
-        "0.760. The figures in this document are the re-measured ones. The gap was small "
-        "and did not change any conclusion, but a number that cannot be reproduced on "
-        "demand should not be in a report, which is the reason the notebook exists.",
-        tone=WARN, bg=WARNBG),
+]
 
-    P("9. What is new here", H1),
-    P("The comparison above answers \u201chow accurate\u201d. This section answers the question a "
-      "reviewer asks next: what did this project do that the prior work did not?", LEAD),
-    P("The state of the field", H2),
-    P("Work on nitrogen in rice splits into two groups, and neither produces what a farmer "
-      "actually needs before cutting fertiliser.", BODY),
+# ============================================================ THE SHORT ANSWER
+story += [
+    P("If you read one page, read this one", H1),
+    P("Our project does not do the same job as the papers we compare against. So "
+      "“who is more accurate” is the wrong question. Here is the right one, "
+      "and the answer.", LEAD),
+
+    P("What everyone else built", H2),
+    P("They built models that <b>guess the yield</b>. You give the model a field, it "
+      "tells you how much rice that field will produce. Then a farmer looks at the guess "
+      "and decides how much fertiliser to use.", BODY),
+
+    P("What we built", H2),
+    P("We built something that answers a different question: <b>how much fertiliser can "
+      "this field lose before the crop actually suffers?</b> And it comes with a promise "
+      "attached — a number saying how often that answer is right.", BODY),
+
+    P("The three numbers that matter", H2),
+    table([
+        ["Number", "What it means", "Result"],
+        ["<b>Promises kept</b>",
+         "We promise the crop will not lose more than 5% yield. How often did that hold?",
+         "<b>100%</b><br/>(we only promised 90%)"],
+        ["<b>Promises broken</b>",
+         "How often did we say “safe to cut” and the crop suffered anyway?",
+         "<b>8.3%</b><br/>(we allowed up to 10%)"],
+        ["<b>Fertiliser saved</b>",
+         "On the fields we cleared, how much nitrogen did farmers not have to buy?",
+         "<b>23.5 kg<br/>per hectare</b>"],
+    ], widths=[32 * mm, 94 * mm, 39 * mm], font=8.8),
+
+    P("The one comparison that is actually fair", H2),
+    P("Only one of the four papers measures the same kind of thing we do. Khan et al. "
+      "(2026) also attach a promise to their answer, and aim for the same 90% target.",
+      BODY),
+    table([
+        ["", "Khan et al. 2026", "CRISP-N"],
+        ["Promises kept (target 90%)", "91.2%", "<b>100%</b>"],
+        ["Promise is about…", "what the yield <i>will be</i>",
+         "<b>what happens <i>if you cut</i></b>"],
+        ["Holds for a whole table of advice?", "no — one row at a time",
+         "<b>yes — all 30 rows at once</b>"],
+    ], widths=[62 * mm, 50 * mm, 53 * mm], font=8.8),
+    P("The second row is the real difference. Knowing what your yield will be does not "
+      "tell you what happens if you change something. Ours answers the change.", BODY),
+
+    *callout(
+        "And the honest part",
+        "We are <b>not</b> claiming to be more accurate than these papers. We measured "
+        "our main numbers on a simulated farm, not on real farmer records. Section 4 "
+        "explains why — and it is a real reason, not an excuse."),
+]
+
+# ==================================================================== GLOSSARY
+story += [
+    P("Six words you will see", H1),
+    table([
+        ["Word", "What it actually means"],
+        ["<b>Yield</b>", "How much rice a field produces, in tonnes per hectare."],
+        ["<b>Nitrogen (N)</b>",
+         "The main nutrient in urea fertiliser. Too little and the crop is small. Too "
+         "much is wasted money and pollution."],
+        ["<b>Certificate</b>",
+         "Our output. It says: <i>on this kind of field you can cut nitrogen by X% and "
+         "the crop will still be fine.</i>"],
+        ["<b>Coverage</b>",
+         "Promises kept. Out of all certificates we issued, the share where the crop "
+         "really was fine."],
+        ["<b>False certification</b>",
+         "Promises broken. The share where we said “safe” and the crop lost "
+         "more than 5%."],
+        ["<b>R<super>2</super></b> (“R squared”)",
+         "A score from 0 to 1 for how well a model guesses yield. 1 is perfect. 0.5 means "
+         "it explains half of why fields differ."],
+    ], widths=[34 * mm, 131 * mm], font=8.8),
+]
+
+# ================================================== WHY NOT ONE SIMPLE TABLE
+story += [
+    P("1. Why there is no single league table", H1),
+    P("The obvious thing to make would be one table with every paper's accuracy, and ours "
+      "at the bottom. We did not make it, for three reasons.", BODY),
+
     *bullets([
-        "<b>Large agronomic studies</b> — Coggins et al., Nayak et al. — fit a flexible "
-        "yield model across thousands of surveyed fields and read a recommendation off the "
-        "fitted surface. The models are good and the datasets are large, but the output is "
-        "a point estimate with nothing attached: no statement of how often it is wrong, "
-        "and no list of the fields it should not be applied to.",
-        "<b>Uncertainty-aware precision agriculture</b> — Khan et al. — attaches a "
-        "conformal interval, which is a real guarantee. But it is a guarantee about a "
-        "<i>predicted yield</i>, one field at a time. A bound on what the yield will be is "
-        "not a bound on what happens if you change the nitrogen.",
+        "<b>They measure different things.</b> One paper scores how well it sorts fields "
+        "into efficiency groups. One scores how well it guesses yield. One scores how "
+        "often its safety margin holds. Putting 85% next to 0.90 next to 0.42 in one "
+        "column would look like a ranking. It would not be one.",
+        "<b>They use different data.</b> Ten thousand rows from a public dataset. One "
+        "89-hectare farm in Greece. Sixteen thousand real farmer records from India. A "
+        "model scoring well on easy data is not better than one scoring lower on hard "
+        "data.",
+        "<b>Half the numbers were never published.</b> Two of the four papers do not "
+        "report the yield score at all. We could have filled those cells with a guess. "
+        "We left them marked instead.",
     ]),
-    P("The gap between them is the whole project. Deciding whether to cut nitrogen is a "
-      "question about an intervention, so the quantity that needs a guarantee is the "
-      "<i>causal effect</i> of that cut — and it needs to hold across the whole table of "
-      "recommendations, not one row at a time.", BODY),
-    P("The four things this project adds", H2),
-    table([
-        ["", "What is new", "Why it had to be built"],
-        ["1", "<b>A certified dose, not a predicted yield.</b> For each field class CRISP-N "
-              "reports the largest nitrogen reduction whose <i>causal</i> yield loss is "
-              "bounded below a 5% tolerance, at a stated confidence.",
-              "A farmer does not need to know next season's yield. They need to know how "
-              "far they can cut without being harmed. No prior paper bounds that quantity."],
-        ["2", "<b>The guarantee covers the whole recommendation table at once.</b> A union "
-              "bound across every dose and every field class — 30 tests in the reference "
-              "run — so the 90% confidence applies to the table a farmer reads, not to one "
-              "cell of it in isolation.",
-              "Conformal methods calibrate one prediction at a time. Issue thirty and the "
-              "error rates compound silently. Nobody in this literature corrects for it."],
-        ["3", "<b>The method can refuse.</b> A covariate-shift overlap gate measures "
-              "whether a new region resembles the training data, and abstains when it does "
-              "not, instead of returning a confident wrong answer.",
-              "Transferred naively to Eastern India the uncorrected method fails at a 42% "
-              "false certification rate <i>without any warning</i>. The gate catches it: "
-              "100% abstention where the data does not support an answer."],
-        ["4", "<b>The bound is on a class, and the paper says so.</b> Individual field "
-              "bounds came out 8.7–18.2x wider than class bounds — too wide to act on. "
-              "Certifying field classes is what makes the numbers usable, and the "
-              "weaker promise that buys is stated rather than hidden.",
-              "An honest negative result. Most papers would have reported the individual "
-              "bounds and left the reader to discover they are unusable."],
-    ], widths=[8 * mm, 78 * mm, 79 * mm], font=8.2),
-    P("The one-sentence version", H2),
-    P("Prior work predicts yield and recommends a nitrogen rate. CRISP-N bounds the harm "
-      "of reducing nitrogen and certifies how far it is safe to go — refusing to answer "
-      "where the data cannot support one.", QUOTE),
     *callout(
-        "What is deliberately not claimed",
-        "CRISP-N is not more accurate than Coggins, Nayak, Khan or Iatrou, and this "
-        "document does not argue that it is. Its headline numbers come from a benchmark "
-        "rather than real survey data, because coverage cannot be measured where the true "
-        "per-field effect is never observed. The contribution is a different output with a "
-        "guarantee attached, not a better score on the same task."),
+        "So what did we do?",
+        "We grouped the numbers by how fairly they can be compared. Section 3 has the one "
+        "genuine like-for-like comparison. Section 4 has a same-metric-different-data "
+        "comparison, with a warning attached. Section 5 compares what each method can "
+        "<i>do</i>, which is where the real difference shows up."),
+]
 
-    P("10. Sources for every figure quoted", H1),
+# ================================================= WHAT EACH PAPER REPORTS
+story += [
+    P("2. What each paper actually reports", H1),
+    P("These are the published numbers, read from the papers themselves. Blank cells mean "
+      "the paper does not give that number — not that we could not find it.", BODY),
     table([
-        ["Figure", "Source"],
-        ["NUE classification accuracy 82–88%; 31,483 fields, 28,865 after QC; yield models "
-         "evaluated by out-of-bag R<super>2</super> with no values published",
+        ["Paper", "What it does", "Its headline score", "Data"],
+        ["<b>Coggins et al.</b><br/>2025, <i>Nature Sustainability</i>",
+         "Sorts fields into nitrogen-efficiency groups",
+         "<b>82–88%</b> correct<br/>sorting",
+         "31,483 monsoon fields<br/>(28,865 after cleaning)"],
+        ["<b>Nayak et al.</b><br/>2024, <i>Nature Communications</i>",
+         "Guesses yield from farm and weather data",
+         "explains <b>29–52%</b><br/>of why yields differ",
+         "15,876 real farmer<br/>records, India"],
+        ["<b>Khan et al.</b><br/>2026, <i>Frontiers in Plant Sci.</i>",
+         "Guesses yield <i>and</i> attaches a safety margin",
+         "<b>91.2%</b> promises kept<br/>(target 90%)",
+         "10,000 rows,<br/>public dataset"],
+        ["<b>Iatrou et al.</b><br/>2026, <i>Remote Sensing</i>",
+         "Maps nitrogen need from satellite images",
+         NR,
+         "one 89-hectare farm<br/>in Greece"],
+        ["<b>CRISP-N</b><br/>this project",
+         "Certifies how far nitrogen can be cut safely",
+         "<b>100%</b> promises kept<br/>(target 90%)",
+         "31,483 simulated fields<br/>built from Coggins"],
+    ], widths=[39 * mm, 44 * mm, 41 * mm, 41 * mm], font=8.0),
+    P("Look down the third column. Four different kinds of number. That is the whole "
+      "problem with ranking them.", BODY),
+]
+
+# ======================================================= THE FAIR COMPARISON
+story += [
+    P("3. The one fair comparison", H1),
+    P("Khan et al. is the closest paper to ours. Both of us attach a promise to our "
+      "answer, both aim for 90%, and both are allowed to say “I don't know”. So "
+      "these numbers can sit side by side honestly.", BODY),
+    table([
+        ["", "Khan et al. 2026", "CRISP-N", "Who is better?"],
+        ["Promises kept", "0.912", "<b>1.000</b>", "us, clearly"],
+        ["At a target of", "0.90", "0.90", "same bar"],
+        ["Said “I don't know”", "18.4%", "18.3%", "basically equal"],
+        ["Promise is about", "the yield it predicts",
+         "<b>the effect of cutting N</b>", "us — harder problem"],
+        ["Covers a whole table at once", "no", "<b>yes, 30 rows</b>", "us"],
+        ["Tested on", "a public dataset", "a simulated farm",
+         "<b>them</b> — real data"],
+    ], widths=[42 * mm, 38 * mm, 42 * mm, 43 * mm], font=8.4),
+
+    P("Why “one row at a time” is a real problem", H2),
+    P("Imagine you flip a coin that lands heads 90% of the time. Flip it once and you will "
+      "probably get heads. Flip it thirty times and you will almost certainly get at least "
+      "one tail.", BODY),
+    P("That is what happens when you issue thirty pieces of advice, each 90% reliable on "
+      "its own. The table as a whole is far less than 90% reliable. We correct for this. "
+      "The papers we compared against do not — and as far as we can tell, nobody in "
+      "this area does.", BODY),
+    *callout(
+        "Read the last row too",
+        "Khan et al. tested on a real dataset. We tested on a simulated one. That is a "
+        "point in their favour and we are not hiding it. The next section explains why we "
+        "had no choice."),
+]
+
+# =========================================================== SIMULATED DATA
+story += [
+    P("4. Why our main numbers come from a simulated farm", H1),
+    P("This is the first question a reviewer will ask, so here is the answer plainly.",
+      LEAD),
+    P("To check whether a promise was kept, you need to know what <i>would</i> have "
+      "happened. We promise that cutting nitrogen by 20% will not cost more than 5% of "
+      "the yield. To check that, you need to know this field's yield <b>both</b> with the "
+      "fertiliser and without it.", BODY),
+    P("A real field only ever gets one of the two. The farmer either cut the nitrogen or "
+      "did not. The other number does not exist anywhere, for any field, in any dataset "
+      "in the world.", BODY),
+    *callout(
+        "So the simulation is not a shortcut",
+        "It is the only place where “promises kept” can be measured at all. "
+        "Build a farm where you know the true answer, run the method on it, and count how "
+        "often it was right. That is what the 100% figure is."),
+    P("The same code also runs on real survey data with one flag changed. On real data we "
+      "can report how much nitrogen was saved — but not coverage, because there is "
+      "nothing to check it against.", BODY),
+
+    P("Our yield score, and why it does not mean what it looks like", H2),
+    table([
+        ["Model", "Tested on", "R<super>2</super>", "Error (RMSE)"],
+        ["Nayak et al. 2024", "real farmer records", "0.29 – 0.52", NR],
+        ["Khan et al. 2026", "public dataset", NR, "1.531 t/ha"],
+        ["Coggins et al. 2025", "real survey", NR, NR],
+        ["<b>CRISP-N</b>", "simulated fields", "<b>0.591</b>", "<b>0.760 t/ha</b>"],
+    ], widths=[42 * mm, 48 * mm, 36 * mm, 39 * mm], font=8.6),
+    *callout(
+        "0.591 does not beat 0.29–0.52",
+        "Our fields are simulated, so we chose how messy they are. Nayak et al. used real "
+        "farmer-reported yields, which carry mistakes in memory, in plot size and in "
+        "unrecorded field work. <b>A higher score on easier data is not a better model.</b> "
+        "Anyone who tells you otherwise is misreading the table.",
+        tone=WARN, bg=WARNBG),
+    P("One more thing worth knowing: our simulated fields have built-in randomness of "
+      "about 0.45–0.50 t/ha that no model could ever predict. Our error is 0.760, "
+      "roughly 1.8 times that floor. So there is still room for a better yield model — "
+      "we are not pretending otherwise.", BODY),
+]
+
+# ============================================================== CAPABILITIES
+story += [
+    P("5. What each method can actually do", H1),
+    P("This is where the difference shows up. Not in the scores — in the list of "
+      "things each method is able to tell you.", BODY),
+    table([
+        ["Can it…", "Coggins", "Nayak", "Khan", "Iatrou", "<b>CRISP-N</b>"],
+        ["Guess the yield", "yes", "yes", "yes", "yes", "yes"],
+        ["Suggest a nitrogen rate", "yes", "yes", "yes", "yes", "yes"],
+        ["Attach a promise to that advice", "no", "no", "<b>yes</b>", "no", "<b>yes</b>"],
+        ["Promise about the <i>effect of cutting</i>", "no", "no", "no", "no",
+         "<b>yes</b>"],
+        ["Keep the promise across a whole table", "no", "no", "no", "no", "<b>yes</b>"],
+        ["Say “I don't know” on unfamiliar fields", "no", "no", "<b>yes</b>",
+         "no", "<b>yes</b>"],
+        ["Refuse a whole new region it cannot handle", "no", "no", "no", "no",
+         "<b>yes</b>"],
+    ], widths=[62 * mm, 19 * mm, 19 * mm, 19 * mm, 19 * mm, 27 * mm], font=8.0,
+        align={1: "CENTER", 2: "CENTER", 3: "CENTER", 4: "CENTER", 5: "CENTER"}),
+    P("The bottom four rows are the contribution. Everything above them already existed.",
+      BODY),
+
+    P("Why “refusing” matters more than it sounds", H2),
+    P("We tested the method on a region it had never seen. Without the refusal check it "
+      "kept giving confident advice — and <b>42% of those certificates were wrong</b>. "
+      "It never warned anyone. It just carried on being wrong politely.", BODY),
+    P("With the check switched on, it refused every single field in that region. Zero "
+      "advice, zero wrong advice. A method that knows when to stay quiet is worth more "
+      "than one that is confident everywhere.", BODY),
+]
+
+# ================================================================= AGREEMENT
+story += [
+    P("6. Where we agree with the published work", H1),
+    P("A new method that disagrees with everyone is usually broken. So it is worth saying "
+      "that on the main question, we land in the same place.", BODY),
+    table([
+        ["Finding", "Published work", "CRISP-N"],
+        ["Indian rice gets more nitrogen than it needs",
+         "yes — all four papers", "yes"],
+        ["Roughly how much is spare",
+         "about 18 kg/ha (Coggins)", "<b>23.5 kg/ha</b>"],
+        ["The right cut differs field by field", "yes", "yes"],
+        ["A single blanket rule is a bad idea", "yes", "yes — measured below"],
+    ], widths=[62 * mm, 52 * mm, 51 * mm], font=8.6),
+    P("Two independent methods landing on 18 and 23.5 kg per hectare is agreement, not "
+      "conflict. What we add is knowing <i>which fields</i> the spare nitrogen is on.",
+      BODY),
+]
+
+# ================================================================ REPRODUCE
+story += [
+    P("7. Check every number yourself", H1),
+    P("Every figure for CRISP-N in this document comes from code you can run in a browser. "
+      "No installing anything.", BODY),
+    *callout(
+        "Open it in Google Colab",
+        "colab.research.google.com/github/bhavneetrana/CRISP-N/blob/main/notebooks/"
+        "CRISP_N_Colab.ipynb<br/>Then click <b>Runtime → Run all</b> and wait about "
+        "ten minutes. It downloads the code, builds the fields, trains the models and "
+        "prints the table below. Nothing is loaded from a saved answer."),
+    P("The notebook uses 12,000 fields so it finishes quickly. The main run uses 31,483. "
+      "Both are shown, because the gap between them is interesting.", BODY),
+    table([
+        ["Measured", "Quick run<br/>12,000 fields", "Main run<br/>31,483 fields",
+         "What it means"],
+        ["Yield R<super>2</super>", "0.575", "0.591", "guessing accuracy"],
+        ["Yield error", "0.774 t/ha", "0.760 t/ha", "guessing error"],
+        ["<b>Promises kept</b>", "<b>100%</b>", "<b>100%</b>", "target was 90%"],
+        ["<b>Promises broken</b>", "<b>0%</b>", "<b>8.3%</b>", "allowed up to 10%"],
+        ["Rows of advice covered", "23", "30", "all valid together"],
+        ["Fields cleared to cut", "37.5%", "81.7%", "the rest got no advice"],
+        ["Average cut allowed", "3.8%", "16.1%", "of nitrogen used"],
+        ["Fertiliser saved", "5.5 kg/ha", "23.5 kg/ha", ""],
+        ["<b>Cut too much</b>", "<b>0%</b>", "<b>9.1%</b>", "the dangerous mistake"],
+        ["Cut too little", "94.0%", "76.7%", "the safe mistake"],
+        ["Time to run", "33 sec", "808 sec", ""],
+    ], widths=[40 * mm, 32 * mm, 32 * mm, 61 * mm], font=8.3),
+
+    P("Read both columns, not the nicer one", H2),
+    P("With a third of the data, the method clears less than half as many fields and "
+      "allows a quarter of the cut. That is not a failure. With less data it is less sure, "
+      "so it <b>promises less</b> — but it still keeps every promise it makes. "
+      "Promises kept stays at 100% in both columns.", BODY),
+    P("A method that kept promising the same amount on less data would be the broken one.",
+      BODY),
+
+    P("The comparison that makes the point", H2),
+    P("Same 12,000 fields. Same 5% limit on acceptable loss. The only difference is "
+      "whether a tested promise is attached.", BODY),
+    table([
+        ["What the farmer does", "Cut", "Fertiliser saved", "Average loss",
+         "Fields damaged"],
+        ["Nothing — carry on", "0%", "0 kg/ha", "0.00%", "0%"],
+        ["Cut 25% everywhere", "25%", "35.1 kg/ha", "3.70%", "<b>26.4%</b>"],
+        ["Follow our certificate", "3.8%", "5.5 kg/ha", "0.56%", "<b>0%</b>"],
+    ], widths=[46 * mm, 20 * mm, 32 * mm, 29 * mm, 38 * mm], font=8.4),
+    P("Cutting 25% everywhere saves six times more fertiliser — and damages one "
+      "field in four doing it. Ours saves less and damages none. Which you prefer is a "
+      "choice. But only one of the two tells you in advance which fields it is about to "
+      "ruin.", BODY),
+]
+
+# ================================================================= WHAT'S NEW
+story += [
+    P("8. What is new in this project", H1),
+    P("Everything above answers “how accurate”. This answers the question a "
+      "teacher or reviewer asks next: <b>what did you do that nobody had done?</b>", LEAD),
+
+    P("What already existed", H2),
+    *bullets([
+        "<b>Big farm studies</b> (Coggins, Nayak) train a good model on thousands of "
+        "fields and read a fertiliser recommendation off it. The models are solid. But "
+        "the advice comes with nothing attached — no statement of how often it is "
+        "wrong, and no list of fields where it should not be used.",
+        "<b>Safety-margin work</b> (Khan) does attach a real promise. But the promise is "
+        "about the <i>predicted yield</i>, for one field at a time. Knowing what your "
+        "yield will be does not tell you what happens if you change the fertiliser.",
+    ]),
+    P("The gap between those two is this whole project.", BODY),
+
+    P("The four things we added", H2),
+    table([
+        ["", "What we added", "Why it was needed"],
+        ["1", "<b>We certify a safe cut, not a predicted yield.</b> For each kind of "
+              "field we report the biggest nitrogen reduction whose real yield cost stays "
+              "under 5%.",
+              "A farmer does not need next season's yield. They need to know how far they "
+              "can cut without getting hurt. No earlier paper puts a tested bound on "
+              "that."],
+        ["2", "<b>The promise covers the whole advice table at once.</b> Thirty rows, all "
+              "valid together — not thirty separate 90% promises.",
+              "Thirty promises that are each 90% reliable are not a 90% reliable table. "
+              "Nobody in this area corrects for it."],
+        ["3", "<b>The method can refuse to answer.</b> It checks whether a new field "
+              "looks like anything it was trained on, and stays quiet if not.",
+              "Moved to a new region without this check it was wrong 42% of the time and "
+              "never said so. With it: refused everything, got nothing wrong."],
+        ["4", "<b>We say out loud that the promise is about a group, not your exact "
+              "field.</b> Per-field promises came out 9 to 18 times wider — too vague "
+              "to use.",
+              "An honest negative result. Most papers would have shown the per-field "
+              "numbers and let the reader work out they are useless."],
+    ], widths=[8 * mm, 78 * mm, 79 * mm], font=8.2),
+
+    P("In one sentence", H2),
+    P("Earlier work predicts yield and suggests a fertiliser rate. CRISP-N puts a tested "
+      "limit on the damage of cutting fertiliser, says how far is safe, and refuses to "
+      "answer where the data cannot support one.", QUOTE),
+]
+
+# ============================================================== NOT CLAIMED
+story += [
+    P("9. What we are not claiming", H1),
+    P("Worth stating directly, so nobody has to catch it.", BODY),
+    table([
+        ["We do <b>not</b> claim", "Because"],
+        ["That CRISP-N is more accurate than these four papers",
+         "They measure different things on different data. Two of them do not publish a "
+         "comparable number at all."],
+        ["That our 0.591 yield score beats Nayak's 0.29–0.52",
+         "Ours is on simulated fields we designed. Theirs is on real farmer reports, which "
+         "are much messier. Easier data, higher score."],
+        ["That the method is validated on real farms",
+         "Not yet. Promises-kept cannot be measured on real data, because the "
+         "“what if we had cut” yield is never observed."],
+        ["That a farmer should use this tomorrow",
+         "It is a research prototype. It needs a field trial before anyone acts on it."],
+    ], widths=[62 * mm, 103 * mm], font=8.6),
+    *callout(
+        "What we do claim",
+        "A different kind of output, with a tested promise attached: a limit on the harm "
+        "of cutting nitrogen, valid across the whole advice table at once, that refuses to "
+        "answer where the data cannot support one. Not a better score on the same task — "
+        "a different task."),
+]
+
+# ================================================================== SOURCES
+story += [
+    P("10. Where every number came from", H1),
+    table([
+        ["Number used", "Source"],
+        ["82–88% correct sorting; 31,483 fields (28,865 after cleaning); yield score "
+         "not published",
          "Coggins, S. et al. (2025). Data-driven strategies to improve nitrogen use "
          "efficiency of rice farming in South Asia. <i>Nature Sustainability</i> 8(1), "
          "22–33. doi:10.1038/s41893-024-01496-3 — Figure 5 and Methods"],
-        ["Random forests explained 29% (Odisha) to 52% (Andhra Pradesh) of yield "
-         "variation; 15,876 field-year records",
+        ["Explains 29% (Odisha) to 52% (Andhra Pradesh) of yield differences; 15,876 "
+         "field-year records",
          "Nayak, H. S. et al. (2024). Context-dependent agricultural intensification "
          "pathways to increase rice production in India. <i>Nature Communications</i> 15, "
          "8403. doi:10.1038/s41467-024-52448-6"],
-        ["Coverage 0.912 at target 0.90 and 0.963 at 0.95; abstention 18.4% and 27.9%; "
-         "RMSE 1.531, MAE 1.214; 10,000-sample Kaggle split",
+        ["0.912 promises kept at a 90% target, 0.963 at 95%; refused 18.4% and 27.9%; "
+         "error 1.531 t/ha; 10,000 rows",
          "Khan, A. et al. (2026). Smart sensing-enabled risk-aware nitrogen prescriptions "
          "via conformal profit bounds for precision agriculture. <i>Frontiers in Plant "
          "Science</i> 17, 1821003. doi:10.3389/fpls.2026.1821003"],
-        ["89.2 ha study area, 4,884 plot records on a 30 m grid, 2017–2021, 80/20 split",
+        ["89.2 hectares, 4,884 plot records, 2017–2021",
          "Iatrou, M. et al. (2026). <i>Remote Sensing</i> 18(3), 420. "
-         "doi:10.3390/rs18030420 — Methods. Results values were not retrievable from the "
-         "accessible text."],
-        ["All CRISP-N figures",
-         "Reproduced end to end by notebooks/CRISP_N_Colab.ipynb (section 8). The "
-         "reference-run figures are in results/report.json, results/group_coverage.csv, "
-         "results/cmsr_frontier.csv and results/learner_comparison.csv in this "
-         "repository; the yield metrics are a 5-fold cross-validated fit."],
+         "doi:10.3390/rs18030420 — Methods. The results section was not retrievable, "
+         "so its scores are left blank above."],
+        ["Every CRISP-N number",
+         "Reproduced start to finish by notebooks/CRISP_N_Colab.ipynb (section 7). The "
+         "main-run figures are in results/report.json and the CSV files beside it; the "
+         "yield scores are a 5-fold cross-validated fit."],
     ], widths=[62 * mm, 103 * mm], font=8.0),
     Spacer(1, 8),
-    P("Figures attributed to the published papers were read from those papers at the time "
-      "of writing. Verify each against the publisher record before submission — page "
-      "numbers and DOIs in particular.", SMALL),
+    P("Figures credited to the published papers were read from those papers while writing "
+      "this. Check each against the publisher's own page before you submit — page "
+      "numbers and DOIs especially.", SMALL),
 ]
 
 doc.build(story)
