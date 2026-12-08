@@ -26,9 +26,10 @@
   <!-- ------------------------------------------------ input -->
   <section class="card" aria-labelledby="h-field">
     <h2 id="h-field">Field</h2>
-    <p class="hint">Leave a box empty and the regional median is used instead. A
-      missing soil test is modelled as missing, not as average — so supplying
-      more measurements usually earns a deeper certificate.</p>
+    <p class="hint">Leave a box empty and it is treated as not measured: the median is
+      imputed and a missing indicator is raised. More detail does not reliably mean a
+      deeper certificate — on the benchmark it makes the cut shallower about 43% of the
+      time — it means an answer better matched to your field.</p>
 
     <form id="form" novalidate>
       <div class="row">

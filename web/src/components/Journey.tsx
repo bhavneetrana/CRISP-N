@@ -120,13 +120,15 @@ export function Scene() {
       aria-hidden
     >
       <rect width="400" height="70" fill="var(--sky)" />
+      {/* Sun and clouds sit in the right half only: the heading occupies the
+          left, and a cloud drifting behind it costs legibility for decoration. */}
       <g className="sun-rays">
-        <circle cx="350" cy="20" r="11" fill="#ffd166" />
+        <circle cx="332" cy="46" r="10" fill="var(--sun)" />
       </g>
-      <circle cx="350" cy="20" r="7.5" fill="#ffe29a" />
-      <ellipse cx="60" cy="18" rx="22" ry="8" fill="#ffffff" opacity=".55" />
-      <ellipse cx="80" cy="15" rx="15" ry="7" fill="#ffffff" opacity=".45" />
-      <ellipse cx="210" cy="24" rx="18" ry="7" fill="#ffffff" opacity=".4" />
+      <circle cx="332" cy="46" r="6.5" fill="var(--sun-core)" />
+      <ellipse cx="228" cy="20" rx="20" ry="7" fill="var(--cloud)" />
+      <ellipse cx="248" cy="16" rx="13" ry="6" fill="var(--cloud)" />
+      <ellipse cx="300" cy="25" rx="16" ry="6" fill="var(--cloud)" />
       <path d="M0 52 Q100 42 200 52 Q300 62 400 50 L400 70 L0 70 Z" fill="var(--grass)" />
     </svg>
   );

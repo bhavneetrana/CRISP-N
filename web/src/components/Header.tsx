@@ -1,5 +1,6 @@
 import type { WebModel } from "../lib/types";
-import { Chip, pct } from "./ui";
+import { pct } from "../lib/format";
+import { Chip } from "./ui";
 
 export function Header({
   model,

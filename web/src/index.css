@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+/* Tailwind v4's `dark:` variant follows prefers-color-scheme by default. This
+   app toggles a `.dark` class instead, so without this line the CSS variables
+   below would switch while every `dark:` utility stayed on the light value —
+   producing dark panels with dark text. Found exactly that way. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* One accent (certified green), one alarm (over-tolerance clay), neutral ink
    on paper for everything else. Declared as theme tokens so Tailwind utilities
    like bg-surface and text-ink work directly. */
@@ -35,8 +41,16 @@
 html, body, #root { height: 100%; }
 
 /* cartoon scene colours, switched with the theme */
-:root { --sky: #cfeaf7; --grass: #8fd08a; --paper: #fffdf6; }
-.dark { --sky: #16202a; --grass: #1f3d2a; --paper: #20231d; }
+:root {
+  --sky: #cfeaf7; --grass: #8fd08a; --paper: #fffdf6;
+  --cloud: rgba(255, 255, 255, 0.72); --sun: #ffd166; --sun-core: #ffe29a;
+}
+.dark {
+  --sky: #16202a; --grass: #1f3d2a; --paper: #20231d;
+  /* Barely-there clouds and a dimmed sun: at night the scene should read as
+     atmosphere, not as shapes competing with the text in front of it. */
+  --cloud: rgba(173, 196, 214, 0.14); --sun: #4a4326; --sun-core: #6b5f33;
+}
 body {
   background: var(--color-canvas);
   color: var(--color-ink);

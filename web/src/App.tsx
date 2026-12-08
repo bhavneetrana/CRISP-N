@@ -3,10 +3,12 @@ import { BatchPanel } from "./components/Batch";
 import { CertificatePanel } from "./components/Certificate";
 import { EconomicsPanel } from "./components/Economics";
 import { EvidencePanel } from "./components/Evidence";
-import { FieldForm, type Preset } from "./components/FieldForm";
+import { FieldForm } from "./components/FieldForm";
 import { Header } from "./components/Header";
 import { SensitivityChart } from "./components/Sensitivity";
-import { Card, Tabs, pct } from "./components/ui";
+import { Card, Tabs } from "./components/ui";
+import { pct } from "./lib/format";
+import type { Preset } from "./lib/presets";
 import SimpleApp from "./SimpleApp";
 import { certify, warningsFor } from "./lib/certifier";
 import { DEFAULT_PRICES, type Prices } from "./lib/economics";
@@ -110,7 +112,7 @@ export default function App() {
             <div className="space-y-5">
               <Card
                 title="Field"
-                hint="Leave a box empty and it is treated as not measured, not as average — the model carries an explicit missing indicator for every variable. Supplying more usually earns a deeper certificate."
+                hint="Leave a box empty and it is treated as not measured, not as average — the model carries an explicit missing indicator for every variable. Note that more detail does not reliably mean a deeper certificate: on the benchmark, filling in the soil fields makes the certified cut shallower about 43% of the time and deeper only 4%, because an unmeasured field falls into a broader, less responsive class. A detailed certificate is better matched to your field, not necessarily more generous."
               >
                 <FieldForm
                   model={model}

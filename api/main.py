@@ -41,7 +41,22 @@ from crispn.nano.substitution import NanoScenario  # noqa: E402
 log = logging.getLogger("crispn.api")
 MODEL_PATH = Path(os.environ.get("CRISPN_MODEL",
                                  ROOT / "artifacts" / "crispn_model.joblib"))
-ARTIFACT_DIR = Path(os.environ.get("CRISPN_ARTIFACTS", ROOT / "artifacts"))
+def _results_dir() -> Path:
+    """Where the evaluation tables are read from.
+
+    Defaults to the committed reference run rather than ``artifacts/``: that
+    directory holds whatever the last local run happened to produce, which may
+    be a partial quick run, while ``results/`` is the run the documentation
+    quotes. An explicit CRISPN_ARTIFACTS always wins.
+    """
+    override = os.environ.get("CRISPN_ARTIFACTS")
+    if override:
+        return Path(override)
+    committed = ROOT / "results"
+    return committed if (committed / "report.json").exists() else ROOT / "artifacts"
+
+
+ARTIFACT_DIR = _results_dir()
 
 STATE: dict[str, Any] = {"bundle": None, "error": None}
 
@@ -302,15 +317,35 @@ def rules(dose: float) -> dict:
     }
 
 
+def _json_safe(obj: Any) -> Any:
+    """Make a value JSON-serialisable.
+
+    Several result tables legitimately contain NaN - a coverage figure for a
+    dose that was skipped, a width ratio with no finite bound - and NaN is not
+    valid JSON, so serialising the frame directly returns a 500. They become
+    null, which is what "no value here" should look like to a client.
+    """
+    if isinstance(obj, dict):
+        return {k: _json_safe(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_json_safe(v) for v in obj]
+    if isinstance(obj, float) and not np.isfinite(obj):
+        return None
+    if isinstance(obj, np.generic):
+        return _json_safe(obj.item())
+    return obj
+
+
 @app.get("/api/results")
 def results() -> JSONResponse:
-    """Serve whichever evaluation tables the last pipeline run produced."""
+    """Serve the evaluation tables of the committed reference run."""
     wanted = ["report.json", "cmsr_by_dose.csv", "cmsr_frontier.csv",
               "learner_comparison.csv", "group_coverage.csv",
               "individual_coverage.csv", "policy_value.csv",
               "transfer_leave_one_region_out.csv", "confounding_sweep.csv",
               "certifier_diagnostics.csv"]
-    out: dict[str, Any] = {"available": [], "missing": []}
+    out: dict[str, Any] = {"source": str(ARTIFACT_DIR.name),
+                           "available": [], "missing": []}
     for name in wanted:
         p = ARTIFACT_DIR / name
         if not p.exists():
@@ -322,7 +357,7 @@ def results() -> JSONResponse:
             out[name] = json.loads(p.read_text())
         else:
             out[name] = pd.read_csv(p).to_dict("records")
-    return JSONResponse(out)
+    return JSONResponse(_json_safe(out))
 
 
 STATIC = Path(__file__).parent / "static"

@@ -1,5 +1,6 @@
 import { DEFAULT_PRICES, economics, type Prices } from "../lib/economics";
-import { Labelled, NumberInput, Stat, inr, pct } from "./ui";
+import { inr, pct } from "../lib/format";
+import { Labelled, NumberInput, Stat } from "./ui";
 
 /**
  * The gap between "safe" and "worth it".

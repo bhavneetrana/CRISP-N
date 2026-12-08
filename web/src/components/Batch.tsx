@@ -2,7 +2,8 @@ import { useRef, useState } from "react";
 import { certify } from "../lib/certifier";
 import { downloadCsv, parseCsv, toCsv } from "../lib/csv";
 import type { FieldInput, WebModel } from "../lib/types";
-import { Button, Stat, num, pct } from "./ui";
+import { num, pct } from "../lib/format";
+import { Button, Stat } from "./ui";
 
 interface Result {
   n: number;

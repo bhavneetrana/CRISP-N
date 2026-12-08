@@ -1,6 +1,7 @@
 import { nanoBounds } from "../lib/certifier";
 import type { Certificate as Cert, WebModel } from "../lib/types";
-import { Card, num, pct } from "./ui";
+import { num, pct } from "../lib/format";
+import { Card } from "./ui";
 
 function verdict(c: Cert) {
   if (c.abstain)

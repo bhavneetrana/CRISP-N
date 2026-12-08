@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { sensitivity } from "../lib/certifier";
 import type { FieldInput, WebModel } from "../lib/types";
-import { num } from "./ui";
+import { num } from "../lib/format";
 
 /**
  * How the certificate responds to the field's own nitrogen rate.

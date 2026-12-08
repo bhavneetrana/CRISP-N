@@ -202,3 +202,39 @@ def test_overlap_gate_passes_on_a_genuine_but_partial_shift():
     sw = ShiftWeights(seed=0).fit(src, tgt)
     assert 0.55 < sw.auc_ < 0.95
     assert sw.overlap_ok_ is True
+
+
+def test_withholding_measurements_does_not_shrink_the_certificate(fitted):
+    """Supplying detail does not reliably buy a deeper cut - it buys a better fit.
+
+    This pins a counter-intuitive property that the interface copy once got
+    backwards. A field whose soil is unmeasured falls into a broader class
+    defined partly by "soil unknown", and those classes are less nitrogen-
+    responsive on average, so their bound is often *lower*. Withholding
+    information can therefore yield a larger permitted cut.
+
+    That is a perverse incentive and a known limitation rather than a feature,
+    documented in docs/RESULTS.md. The test exists so the direction cannot
+    change silently: if a future version removes the incentive, this test fails
+    and the copy and the docs must be revisited.
+    """
+    cert, _, med = fitted
+    df = med.frame.sample(800, random_state=3).reset_index(drop=True)
+    soil = [c for c in med.confounders if c.startswith("soil_")]
+    assert soil, "expected soil columns in the adjustment set"
+
+    with_detail = cert.certify(df).cmsr
+    blanked = df.copy()
+    for c in soil:
+        blanked[c] = np.nan
+    without_detail = cert.certify(blanked).cmsr
+
+    deeper = (with_detail > without_detail).mean()
+    shallower = (with_detail < without_detail).mean()
+
+    # The documented direction: detail more often narrows than widens.
+    assert shallower > deeper, (
+        f"direction changed: detail made the cut deeper {deeper:.1%} of the time "
+        f"and shallower {shallower:.1%}. If this is now a genuine improvement, "
+        "update docs/RESULTS.md and the interface copy to match."
+    )

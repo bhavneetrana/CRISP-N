@@ -778,7 +778,26 @@ story += [
       "of fields certified at a mean cut of 4.1% with zero false certification, against "
       "81.7% at 16.1% in-sample."),
 
-    P("8.6  Sensitivity to unmeasured confounding", H2),
+    P("8.6  Withholding information can buy a bigger cut", H2),
+    P("A perverse incentive, found while auditing the interface copy — which until "
+      "then claimed the opposite. Across 3,000 fields, filling in the soil and season "
+      "measurements made the certified cut <b>shallower 42.6% of the time and deeper only "
+      "3.7%</b>; the mean certified cut with full detail is 15.9% against 18.3% with the "
+      "measurements blanked out."),
+    P("The mechanism is simple once seen. A field with no soil test joins a class defined "
+      "partly by 'soil unknown', and such classes pool fields of mixed responsiveness, so "
+      "their mean effect — and therefore their bound — is lower than that of a class "
+      "identified as genuinely nitrogen-responsive. Less information produces a more "
+      "generous answer."),
+    P("Coverage and false-certification guarantees are unaffected: each class bound still "
+      "holds for its own class. What fails is the intuition that a more detailed answer is "
+      "a more generous one, and the practical consequence is that a farmer who declines to "
+      "report a soil test is rewarded with a larger permitted reduction. Certifying at the "
+      "minimum over several plausible imputations would remove the incentive, but that is a "
+      "heuristic rather than a bound, and adding an unverified heuristic to a system whose "
+      "argument is rigour seemed worse than documenting the gap."),
+
+    P("8.7  Sensitivity to unmeasured confounding", H2),
     table([
         ["Hidden confounding", "Fields certified", "Mean cut", "Class FCR"],
         ["0.0", "81.7%", "16.1%", "8.3%"],
@@ -826,6 +845,11 @@ story += [
         ["Monetary figures are scenarios",
          "Urea is subsidised and paddy prices vary by state and season, so the prices are "
          "parameters a reader can change, not findings."],
+        ["Withholding measurements can buy a bigger cut",
+         "Blanking the soil fields raises the mean certified cut from 15.9% to 18.3%, "
+         "because an unmeasured field joins a broader, less responsive class. The bound "
+         "still holds for the class it was issued to, but it is the wrong class for that "
+         "field. Section 8.6."],
         ["Headline numbers come from a benchmark",
          "The reference run uses semi-synthetic data, because that is the only place "
          "coverage can be measured. The identical pipeline runs on the real survey with one "

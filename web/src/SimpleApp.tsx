@@ -188,8 +188,10 @@ export default function SimpleApp({
               skip={() => setStep(4)}
             >
               <Says>
-                These three questions help me a lot. If you do not know, you can skip — but
-                then I must be more careful, and I may offer you less.
+                These three questions help me match you to the right kind of farm. You
+                can skip them. Skipping does not always mean a smaller number — sometimes
+                it makes the number bigger, because I group you with many other farms.
+                That bigger number just fits your farm less well.
               </Says>
               <div className="mt-4 space-y-3">
                 {SOIL_Qs.map((q) => (
@@ -334,8 +336,10 @@ function Answer({
         </p>
         {!soilAnswered && (
           <p>
-            <strong className="text-ink">You skipped the field questions.</strong> Go back
-            and answer them — I can often offer you more when I know more.
+            <strong className="text-ink">You skipped the field questions.</strong> This
+            answer is for a wide group of farms rather than for yours. Going back and
+            answering may raise the number or lower it — what it does is make the answer
+            fit your farm.
           </p>
         )}
         {model.provenance.data_source === "synthetic" && (

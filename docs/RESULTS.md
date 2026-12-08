@@ -237,7 +237,42 @@ a yield difference stops being statistically *detectable*, not where it stops
 pair. A profit-driven deployment should set `--tolerance 0.005` and expect far
 fewer certificates.
 
-## 9. Learner comparison
+## 9. Withholding information can buy a bigger cut
+
+A perverse incentive, found while auditing the interface copy, which until then
+claimed the opposite.
+
+| | Mean certified cut |
+|---|---|
+| All measurements supplied | 15.9% |
+| Soil and season blanked out | **18.3%** |
+
+Across 3,000 fields, filling in the measurements made the certified cut
+**shallower 42.6%** of the time and **deeper only 3.7%**.
+
+The mechanism is straightforward once seen. A field with no soil test falls into
+a class defined partly by "soil unknown", and those classes pool many fields of
+mixed responsiveness, so their mean effect — and therefore their bound — is
+lower than that of a class identified as genuinely nitrogen-responsive. Less
+information produces a more generous answer.
+
+This is a real design problem, not a presentational one: a farmer who declines
+to report their soil test is rewarded with a larger permitted reduction. The
+certificate is still valid for the class it was issued to; it is simply the
+wrong class for that field.
+
+**What it does not break.** Coverage and false-certification guarantees are
+unaffected — each class bound still holds for its own class. What fails is the
+intuition that a more detailed answer is a more generous one.
+
+**The fix we did not ship.** Certifying a field with missing values at the
+*minimum* over several plausible imputations would remove the incentive, since
+withholding could then never help. That is a heuristic rather than a bound, and
+adding an unverified heuristic to a system whose argument is rigour seemed worse
+than documenting the gap. `tests/test_certify.py` pins the current direction so
+it cannot change unnoticed.
+
+## 10. Learner comparison
 
 Scored on the 25% contrast against known ground truth.
 
@@ -271,7 +306,7 @@ on a held-out split either way. It affects only how well the field classes are
 discovered. `causal_forest` scores best among causal learners and is available
 via `--learner causal_forest` at roughly 20× the fit time.
 
-## 10. Contrast design diagnostics
+## 11. Contrast design diagnostics
 
 | Dose | Treated | Control | Trimmed | Classes | Realised vs nominal gap |
 |---|---|---|---|---|---|
@@ -291,7 +326,7 @@ The trimming column shows positivity degrading exactly where expected — 4,323
 fields dropped at a 50% cut, because few farmers in a high-nitrogen stratum
 apply half as much.
 
-## 11. Sample size
+## 12. Sample size
 
 | Fields | Certified |
 |---|---|
@@ -307,7 +342,7 @@ This makes the data requirement measurable instead of assumed, which is directly
 useful to anyone designing a survey: certification at a 5% tolerance needs tens
 of thousands of fields, and the binding constraint is calibration-leaf size.
 
-## 12. Reproducing each number
+## 13. Reproducing each number
 
 | Table above | File |
 |---|---|

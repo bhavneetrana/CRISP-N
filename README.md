@@ -139,6 +139,11 @@ Python (600 fields, zero CMSR mismatches, yield agreeing to 1.5e-9 t/ha).
    exceed tolerance, against 8.3% of certified classes.
 6. **One crop, one region, monsoon season.**
 7. **Monetary figures are scenarios** — urea is subsidised; prices are parameters.
+8. **Withholding measurements can buy a bigger cut.** Blanking the soil fields
+   raises the mean certified cut from 15.9% to 18.3%, because an unmeasured field
+   joins a broader, less responsive class. The bound still holds for the class it
+   was issued to — but that is the wrong class for the field. A perverse incentive,
+   documented rather than papered over: see [docs/RESULTS.md §9](docs/RESULTS.md).
 
 CRISP-N is a research prototype, not an agronomic advisory service.
 
