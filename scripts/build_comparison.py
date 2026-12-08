@@ -151,8 +151,8 @@ def callout(title, text, tone=ACCENT, bg=SOFT):
     return [Spacer(1, 3), t, Spacer(1, 9)]
 
 
-def figure(name, caption, width=140 * mm):
-    p = ROOT / "results" / "figures" / name
+def figure(name, caption, width=140 * mm, base="results/figures"):
+    p = ROOT / base / name
     if not p.exists():
         return []
     from PIL import Image as PILImage
@@ -278,6 +278,13 @@ story += [
         "We are <b>not</b> claiming to be more accurate than these papers. We measured "
         "our main numbers on a simulated farm, not on real farmer records. Section 4 "
         "explains why — and it is a real reason, not an excuse."),
+    *figure("accuracy_comparison.png",
+            "The comparison in one picture. <b>(a)</b> The one directly comparable number: "
+            "how often each method's promise held, against the same 0.90 target. "
+            "<b>(b)</b> Yield prediction accuracy \u2014 same metric, different data, so the "
+            "taller bar is not the better model. Hatched rows are papers that publish no "
+            "yield R<super>2</super>; nothing was estimated for them. Sources in section 10.",
+            width=150 * mm, base="docs/figures"),
 ]
 
 # ==================================================================== GLOSSARY
