@@ -43,8 +43,14 @@ def main() -> int:
     print(f"\ndone in {rep['runtime_seconds']}s -> {a.outdir}")
     if "false_certification" in rep:
         fc = rep["false_certification"]
-        print(f"certified {fc['share_certified']:.1%} of fields | "
-              f"class-level false certification {fc['class_fcr']:.3f}")
+        share = fc["share_certified"]
+        if fc["n_certified"] == 0:
+            print(f"certified {share:.1%} of fields — the bounds were wider than the "
+                  "tolerance everywhere, so nothing was certified. At small sample "
+                  "sizes this is the expected, correct behaviour.")
+        else:
+            print(f"certified {share:.1%} of fields | "
+                  f"class-level false certification {fc['class_fcr']:.1%}")
     return 0
 
 
