@@ -20,6 +20,10 @@ panel is one click away under **Show the science**.
 
 ---
 
+**Accuracy vs the literature:**
+[docs/CRISP-N_Accuracy_Comparison.pdf](docs/CRISP-N_Accuracy_Comparison.pdf) — what the
+source papers actually report, and why a single accuracy table would mislead.
+
 **Full write-up:** [docs/CRISP-N_Project_Report.pdf](docs/CRISP-N_Project_Report.pdf) —
 prior research, contributions, concepts, technologies, results and limitations in one
 document, regenerated from the committed results by `scripts/build_report.py`.

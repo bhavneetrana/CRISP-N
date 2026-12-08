@@ -4,6 +4,7 @@ Four documents, in the order they are usually wanted.
 
 | Document | Answers |
 |---|---|
+| **[CRISP-N_Accuracy_Comparison.pdf](CRISP-N_Accuracy_Comparison.pdf)** | How CRISP-N's measured accuracy relates to the published papers behind its dataset — and why most of those numbers cannot honestly be put in one column. Built by `scripts/build_comparison.py`. |
 | **[CRISP-N_Project_Report.pdf](CRISP-N_Project_Report.pdf)** | The whole project in one 15-page PDF: what it does, what research came before, what is new, which concepts and technologies it uses, results and limitations. Built by `scripts/build_report.py` from the committed results, so it cannot drift. |
 | **[INNOVATION.md](INNOVATION.md)** | What is new here, what existed before, and the five contributions — with citations. Start here for a viva or a reviewer. |
 | **[METHODOLOGY.md](METHODOLOGY.md)** | How the certificate is built, step by step, and every assumption it rests on. |
