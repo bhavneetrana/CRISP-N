@@ -1,0 +1,73 @@
+name: Deploy to GitHub Pages
+
+# Publishes the front end at https://<owner>.github.io/<repo>/ — a public URL
+# that needs no account to open, unlike the claude.ai artifact.
+#
+# One-time setup in the repository: Settings → Pages → Source: "GitHub Actions".
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Let a running deploy finish rather than cancelling it mid-publish.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Build
+        working-directory: web
+        run: |
+          npm ci
+          npm run typecheck
+          npm run build
+
+      - name: Check the model shipped with the build
+        working-directory: web
+        run: |
+          test -f dist/web_model.json || {
+            echo "dist/web_model.json is missing — the page would load but every"
+            echo "certification request would fail. Run scripts/export_web_model.py."
+            exit 1
+          }
+          echo "model present: $(du -h dist/web_model.json | cut -f1)"
+
+      # GitHub Pages serves no directory listing and runs Jekyll by default;
+      # .nojekyll stops it from hiding files and folders that begin with _.
+      - name: Disable Jekyll
+        run: touch web/dist/.nojekyll
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
