@@ -47,3 +47,4 @@ ignore = ["E741", "B008"]
 # harder to edit than the line length saves.
 "scripts/build_report.py" = ["E501"]
 "scripts/build_comparison.py" = ["E501"]
+"scripts/build_explanation.py" = ["E501"]
