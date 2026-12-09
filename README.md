@@ -21,7 +21,7 @@ panel is one click away under **Show the science**.
 ---
 
 **Run it yourself, no setup:** [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bhavneetrana/CRISP-N/blob/main/notebooks/CRISP_N_Colab.ipynb)
-`notebooks/CRISP_N_Colab.ipynb` clones this repo, fits the models from scratch and
+`notebooks/CRISP_N_Colab_Short.ipynb` (three cells, ~4 min) clones this repo, fits the models from scratch and
 prints every accuracy number in the report. About 6–12 minutes on a free CPU runtime.
 
 **Accuracy vs the literature:**

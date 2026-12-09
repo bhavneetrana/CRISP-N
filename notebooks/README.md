@@ -1,5 +1,14 @@
 # Notebooks
 
+Two notebooks, same code, same numbers. Pick by what you want.
+
+| | For |
+|---|---|
+| **[`CRISP_N_Colab_Short.ipynb`](CRISP_N_Colab_Short.ipynb)** ([Colab](https://colab.research.google.com/github/bhavneetrana/CRISP-N/blob/main/notebooks/CRISP_N_Colab_Short.ipynb)) | Getting the numbers. Three cells, about 4 minutes. |
+| **[`CRISP_N_Colab.ipynb`](CRISP_N_Colab.ipynb)** ([Colab](https://colab.research.google.com/github/bhavneetrana/CRISP-N/blob/main/notebooks/CRISP_N_Colab.ipynb)) | Understanding them. Same run, broken into steps with the reasoning between them. |
+
+Both print `Class coverage` of 1.000 against a 0.90 target. That line is the result.
+
 ## `CRISP_N_Colab.ipynb`
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bhavneetrana/CRISP-N/blob/main/notebooks/CRISP_N_Colab.ipynb)
