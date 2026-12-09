@@ -32,7 +32,7 @@ OUT = ROOT / "docs" / "CRISP-N_Project_Report_Academic.pdf"
 INK = colors.HexColor("#111111")
 GREY = colors.HexColor("#555555")
 LINE = colors.HexColor("#999999")
-SOFT = colors.HexColor("#f0f0f0")
+SOFT = colors.HexColor("#f2f2f2")
 
 ss = getSampleStyleSheet()
 
@@ -41,7 +41,7 @@ def S(name, **kw):
     return ParagraphStyle(name, parent=kw.pop("parent", ss["Normal"]), **kw)
 
 
-BODY = S("body", fontName="Times-Roman", fontSize=11, leading=15.5,
+BODY = S("body", fontName="Times-Roman", fontSize=11, leading=16.8,
          textColor=INK, alignment=TA_JUSTIFY, spaceAfter=9, firstLineIndent=0)
 ABST = S("abst", parent=BODY, fontSize=10.5, leading=15)
 H1 = S("h1", fontName="Times-Bold", fontSize=14, leading=18, textColor=INK,
@@ -55,8 +55,9 @@ EQ = S("eq", fontName="Times-Italic", fontSize=11, leading=16, textColor=INK,
        alignment=TA_CENTER, spaceBefore=6, spaceAfter=8)
 BUL = S("bul", parent=BODY, leftIndent=16, bulletIndent=4, spaceAfter=4,
         alignment=TA_JUSTIFY)
-CAP = S("cap", fontName="Times-Roman", fontSize=9.5, leading=13, textColor=GREY,
-        alignment=TA_CENTER, spaceBefore=5, spaceAfter=11)
+CAP = S("cap", fontName="Times-Roman", fontSize=9.5, leading=13, textColor=INK,
+        alignment=TA_CENTER, spaceBefore=2, spaceAfter=5)
+FIGCAP = S("figcap", parent=CAP, spaceBefore=6, spaceAfter=12)
 REF = S("ref", parent=BODY, fontSize=10, leading=14, leftIndent=16,
         bulletIndent=0, spaceAfter=6, alignment=0)
 TOC = S("toc", fontName="Times-Roman", fontSize=11, leading=17, textColor=INK)
@@ -91,23 +92,24 @@ def table(data, widths, header=True, font=9.5, pad=5.5, caption=None,
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("TOPPADDING", (0, 0), (-1, -1), pad),
         ("BOTTOMPADDING", (0, 0), (-1, -1), pad),
-        ("LEFTPADDING", (0, 0), (-1, -1), 6),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 6),
-        ("LINEABOVE", (0, 0), (-1, 0), 0.9, INK),
-        ("LINEBELOW", (0, 0), (-1, 0), 0.5, INK),
-        ("LINEBELOW", (0, -1), (-1, -1), 0.9, INK),
+        ("LEFTPADDING", (0, 0), (-1, -1), 5),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+        ("BOX", (0, 0), (-1, -1), 0.8, INK),
+        ("INNERGRID", (0, 0), (-1, -1), 0.4, INK),
     ]
     if header:
-        style.append(("BACKGROUND", (0, 0), (-1, 0), SOFT))
+        style.append(("LINEBELOW", (0, 0), (-1, 0), 0.8, INK))
+    for r in range(1 if header else 0, len(wrapped)):
+        if (r - (1 if header else 0)) % 2 == 1:
+            style.append(("BACKGROUND", (0, r), (-1, r), SOFT))
     if align:
         for col, a in align.items():
             style.append(("ALIGN", (col, 0), (col, -1), a))
     t.setStyle(TableStyle(style))
-    out = [Spacer(1, 4), t]
+    out = [Spacer(1, 10)]
     if caption:
-        out.append(P(caption, CAP))
-    else:
-        out.append(Spacer(1, 10))
+        out.append(P(caption, CAP))        # LaTeX puts a table caption above
+    out += [t, Spacer(1, 12)]
     return out
 
 
@@ -120,7 +122,7 @@ def figure(relpath, caption, width=120 * mm):
         w, h = im.size
     img = Image(str(p), width=width, height=width * h / w)
     img.hAlign = "CENTER"
-    return [Spacer(1, 6), img, P(caption, CAP)]
+    return [Spacer(1, 8), img, P(caption, FIGCAP)]
 
 
 def number_page(canvas, doc):
@@ -210,34 +212,44 @@ story += [
     P("Contents", H1),
     Spacer(1, 4),
 ]
-for line, pg in [
-    ("1&nbsp;&nbsp;Introduction", "3"),
-    ("2&nbsp;&nbsp;Literature Survey", "3"),
-    ("&nbsp;&nbsp;&nbsp;&nbsp;2.1&nbsp;&nbsp;Predictive Studies of Rice Nitrogen", "3"),
-    ("&nbsp;&nbsp;&nbsp;&nbsp;2.2&nbsp;&nbsp;Causal Machine Learning for Fertiliser Response", "4"),
-    ("&nbsp;&nbsp;&nbsp;&nbsp;2.3&nbsp;&nbsp;Uncertainty-Aware Prescription", "4"),
-    ("&nbsp;&nbsp;&nbsp;&nbsp;2.4&nbsp;&nbsp;Motivation for the Proposed Method", "4"),
-    ("3&nbsp;&nbsp;Methodology", "5"),
-    ("&nbsp;&nbsp;&nbsp;&nbsp;3.1&nbsp;&nbsp;Preprocessing", "5"),
-    ("&nbsp;&nbsp;&nbsp;&nbsp;3.2&nbsp;&nbsp;Dose Contrast Construction", "5"),
-    ("&nbsp;&nbsp;&nbsp;&nbsp;3.3&nbsp;&nbsp;Doubly-Robust Effect Estimation", "6"),
-    ("&nbsp;&nbsp;&nbsp;&nbsp;3.4&nbsp;&nbsp;Conformal Certification", "6"),
-    ("&nbsp;&nbsp;&nbsp;&nbsp;3.5&nbsp;&nbsp;Simultaneity and Monotonicity", "7"),
-    ("&nbsp;&nbsp;&nbsp;&nbsp;3.6&nbsp;&nbsp;Abstention under Covariate Shift", "7"),
-    ("&nbsp;&nbsp;&nbsp;&nbsp;3.7&nbsp;&nbsp;Computational Complexity", "7"),
-    ("&nbsp;&nbsp;&nbsp;&nbsp;3.8&nbsp;&nbsp;Algorithm Flowchart", "8"),
-    ("4&nbsp;&nbsp;Hyperparameters", "9"),
-    ("5&nbsp;&nbsp;Experimental Setup", "9"),
-    ("6&nbsp;&nbsp;Results", "10"),
-    ("7&nbsp;&nbsp;Conclusion", "12"),
-    ("&nbsp;&nbsp;&nbsp;&nbsp;References", "12"),
+TOCB = S("tocb", parent=TOC, fontName="Times-Bold")
+DOT = (1, 2)                      # dash pattern for the leader
+for line, pg, lvl in [
+    ("1&nbsp;&nbsp;&nbsp;Introduction", "3", 0),
+    ("2&nbsp;&nbsp;&nbsp;Literature Survey", "3", 0),
+    ("2.1&nbsp;&nbsp;Predictive Studies of Rice Nitrogen", "3", 1),
+    ("2.2&nbsp;&nbsp;Causal Machine Learning for Fertiliser Response", "4", 1),
+    ("2.3&nbsp;&nbsp;Uncertainty-Aware Prescription", "4", 1),
+    ("2.4&nbsp;&nbsp;Motivation for the Proposed Method", "4", 1),
+    ("3&nbsp;&nbsp;&nbsp;Methodology", "5", 0),
+    ("3.1&nbsp;&nbsp;Preprocessing", "5", 1),
+    ("3.2&nbsp;&nbsp;Dose Contrast Construction", "5", 1),
+    ("3.3&nbsp;&nbsp;Doubly-Robust Effect Estimation", "6", 1),
+    ("3.4&nbsp;&nbsp;Conformal Certification", "6", 1),
+    ("3.5&nbsp;&nbsp;Simultaneity and Monotonicity", "7", 1),
+    ("3.6&nbsp;&nbsp;Abstention under Covariate Shift", "7", 1),
+    ("3.7&nbsp;&nbsp;Computational Complexity", "7", 1),
+    ("3.8&nbsp;&nbsp;Algorithm Flowchart", "8", 1),
+    ("4&nbsp;&nbsp;&nbsp;Hyperparameters", "9", 0),
+    ("5&nbsp;&nbsp;&nbsp;Experimental Setup", "9", 0),
+    ("6&nbsp;&nbsp;&nbsp;Results", "10", 0),
+    ("7&nbsp;&nbsp;&nbsp;Conclusion", "12", 0),
+    ("&nbsp;&nbsp;&nbsp;&nbsp;References", "12", 0),
 ]:
-    story.append(Table([[Paragraph(line, TOC), Paragraph(pg, TOC)]],
-                       colWidths=[142 * mm, 18 * mm], hAlign="LEFT",
-                       style=TableStyle([("ALIGN", (1, 0), (1, 0), "RIGHT"),
-                                         ("TOPPADDING", (0, 0), (-1, -1), 0),
-                                         ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
-                                         ("LEFTPADDING", (0, 0), (-1, -1), 0)])))
+    st = TOCB if lvl == 0 else TOC
+    story.append(Table(
+        [[Paragraph(line, st), Paragraph(pg, st)]],
+        colWidths=[148 * mm, 12 * mm], hAlign="LEFT",
+        style=TableStyle([
+            ("ALIGN", (1, 0), (1, 0), "RIGHT"),
+            ("VALIGN", (0, 0), (-1, -1), "BOTTOM"),
+            ("TOPPADDING", (0, 0), (-1, -1), 3),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+            ("LEFTPADDING", (0, 0), (0, 0), 0 if lvl == 0 else 10 * mm),
+            ("LEFTPADDING", (1, 0), (1, 0), 0),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+            ("LINEBELOW", (0, 0), (0, 0), 0.5, GREY, None, DOT),
+        ])))
 story.append(PageBreak())
 
 # =============================================================== INTRODUCTION
@@ -525,7 +537,6 @@ story += [
       "PyTorch and EconML; single machine, CPU only, no GPU. The evaluation is "
       "reproducible in approximately four minutes from a browser-based "
       "notebook requiring no local installation.", BODY),
-    PageBreak(),
 ]
 
 # ==================================================================== RESULTS
