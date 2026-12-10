@@ -5,6 +5,7 @@ Four documents, in the order they are usually wanted.
 | Document | Answers |
 |---|---|
 | **[CRISP_N_Colab.ipynb](../notebooks/CRISP_N_Colab.ipynb)** ([open in Colab](https://colab.research.google.com/github/bhavneetrana/CRISP-N/blob/main/notebooks/CRISP_N_Colab.ipynb)) | Reproduces every accuracy figure from scratch in a browser — yield metrics, coverage, false certification and the policy comparison. Section 8 of the comparison PDF tabulates its output. |
+| **[CRISP-N_IEEE_Paper.pdf](CRISP-N_IEEE_Paper.pdf)** | The paper, in IEEE conference format: abstract, index terms, problem formulation, Algorithm 1, seven tables of results and ablations, IEEE references. Built by `scripts/build_ieee_paper.py`. |
 | **[CRISP-N_Presentation.pptx](CRISP-N_Presentation.pptx)** | The 22-slide project presentation, in the structure a university viva expects. Built by `scripts/build_presentation.js`. |
 | **[CRISP-N_Project_Report_Academic.pdf](CRISP-N_Project_Report_Academic.pdf)** | The formal project report: abstract, literature survey, methodology with equations, hyperparameters, results, conclusion, references. Built by `scripts/build_academic_report.py`. |
 | **[CRISP-N_Project_Explanation.pdf](CRISP-N_Project_Explanation.pdf)** | The short one. What the project does, how it works, what it measured, and what is new — for a reader seeing it for the first time. Built by `scripts/build_explanation.py`. |
