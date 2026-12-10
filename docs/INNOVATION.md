@@ -11,8 +11,7 @@ Four bodies of work exist and none of them meet.
 Coggins et al. (2025, *Nature Sustainability*) analysed 31,483 South Asian rice
 fields and concluded the region could save around 18 kg N/ha without
 compromising yield. Nayak et al. (2024, *Nature Communications*) used Random
-Forest with SHAP on 15,876 field-year records. Sherpa et al. (2025) estimated a
-9% nitrogen reduction on 8,705 Bihar wheat fields. All are **predictive**: they
+Forest with SHAP on 15,876 field-year records. Both are **predictive**: they
 fit a yield surface and read a recommendation off it, and none attaches a
 guarantee to any individual field or class.
 

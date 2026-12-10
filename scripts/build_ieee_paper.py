@@ -15,10 +15,13 @@ from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont as TTF
 from reportlab.platypus import (
     BaseDocTemplate,
     Frame,
     Image,
+    KeepTogether,
     PageTemplate,
     Paragraph,
     Spacer,
@@ -43,6 +46,18 @@ PAGEW, PAGEH = A4
 BODY_TOP = PAGEH - TM
 TITLE_H = 58 * mm
 
+# The standard-14 PDF fonts are served with WinAnsi encoding, which has no
+# slot for U+2212 (it printed as a negation sign) and none for the set and
+# blackboard symbols. FreeSerif is Times-metric and covers all of them.
+_FF = "/usr/share/fonts/truetype/freefont"
+for _name, _file in [("Serif", "FreeSerif"), ("Serif-Bold", "FreeSerifBold"),
+                     ("Serif-Italic", "FreeSerifItalic"),
+                     ("Serif-BoldItalic", "FreeSerifBoldItalic")]:
+    pdfmetrics.registerFont(TTF(_name, f"{_FF}/{_file}.ttf"))
+pdfmetrics.registerFontFamily("Serif", normal="Serif", bold="Serif-Bold",
+                              italic="Serif-Italic",
+                              boldItalic="Serif-BoldItalic")
+
 ss = getSampleStyleSheet()
 
 
@@ -50,35 +65,35 @@ def S(name, **kw):
     return ParagraphStyle(name, parent=kw.pop("parent", ss["Normal"]), **kw)
 
 
-BODY = S("body", fontName="Times-Roman", fontSize=9.5, leading=11.4, textColor=INK,
+BODY = S("body", fontName="Serif", fontSize=9.5, leading=12.6, textColor=INK,
          alignment=TA_JUSTIFY, spaceAfter=0, firstLineIndent=3.5 * mm)
 BODY0 = S("body0", parent=BODY, firstLineIndent=0)
-ABS = S("abs", fontName="Times-Bold", fontSize=9, leading=10.8, textColor=INK,
+ABS = S("abs", fontName="Serif-Bold", fontSize=9, leading=11.8, textColor=INK,
         alignment=TA_JUSTIFY, spaceAfter=4, firstLineIndent=0)
-IDX = S("idx", fontName="Times-Bold", fontSize=9, leading=10.8, textColor=INK,
+IDX = S("idx", fontName="Serif-Bold", fontSize=9, leading=11.8, textColor=INK,
         alignment=TA_JUSTIFY, spaceAfter=8, firstLineIndent=0)
-H1 = S("h1", fontName="Times-Bold", fontSize=10, leading=12, textColor=INK,
+H1 = S("h1", fontName="Serif-Bold", fontSize=10, leading=12, textColor=INK,
        alignment=TA_CENTER, spaceBefore=9, spaceAfter=4, keepWithNext=1)
-H2 = S("h2", fontName="Times-Italic", fontSize=9.8, leading=11.5, textColor=INK,
+H2 = S("h2", fontName="Serif-Italic", fontSize=9.8, leading=11.5, textColor=INK,
        alignment=0, spaceBefore=6, spaceAfter=3, keepWithNext=1)
-EQ = S("eq", fontName="Times-Italic", fontSize=9.5, leading=13, textColor=INK,
+EQ = S("eq", fontName="Serif-Italic", fontSize=9.5, leading=15, textColor=INK,
        alignment=TA_CENTER, spaceBefore=4, spaceAfter=4)
-BUL = S("bul", parent=BODY, leftIndent=8, bulletIndent=2, firstLineIndent=0,
+BUL = S("bul", parent=BODY, leftIndent=9, bulletIndent=0, firstLineIndent=-9,
         spaceAfter=2)
-CAP = S("cap", fontName="Times-Roman", fontSize=8, leading=9.6, textColor=INK,
+CAP = S("cap", fontName="Serif", fontSize=8, leading=9.6, textColor=INK,
         alignment=TA_CENTER, spaceBefore=2, spaceAfter=3)
 FIGCAP = S("figcap", parent=CAP, spaceBefore=3, spaceAfter=6)
-REF = S("ref", fontName="Times-Roman", fontSize=8, leading=9.5, textColor=INK,
+REF = S("ref", fontName="Serif", fontSize=8, leading=10.2, textColor=INK,
         alignment=TA_JUSTIFY, leftIndent=5 * mm, firstLineIndent=-5 * mm,
         spaceAfter=2)
-ALG = S("alg", fontName="Times-Roman", fontSize=8.2, leading=10, textColor=INK,
+ALG = S("alg", fontName="Serif", fontSize=8.2, leading=11.2, textColor=INK,
         alignment=0, leftIndent=4 * mm, firstLineIndent=-4 * mm, spaceAfter=0)
 
-TITLE = S("title", fontName="Times-Bold", fontSize=20, leading=23, textColor=INK,
+TITLE = S("title", fontName="Serif-Bold", fontSize=20, leading=23, textColor=INK,
           alignment=TA_CENTER, spaceAfter=7)
-AUTH = S("auth", fontName="Times-Roman", fontSize=11, leading=13, textColor=INK,
+AUTH = S("auth", fontName="Serif", fontSize=11, leading=13, textColor=INK,
          alignment=TA_CENTER, spaceAfter=1)
-AFF = S("aff", fontName="Times-Italic", fontSize=9.5, leading=11.5, textColor=INK,
+AFF = S("aff", fontName="Serif-Italic", fontSize=9.5, leading=11.5, textColor=INK,
         alignment=TA_CENTER, spaceAfter=1)
 
 
@@ -90,10 +105,11 @@ def bullets(items):
     return [Paragraph(f"&bull;&nbsp;{i}", BUL) for i in items]
 
 
-def table(data, widths, caption, header=True, font=7.4, pad=2.4, align=None):
-    cell = ParagraphStyle("c", parent=ss["Normal"], fontName="Times-Roman",
+def table(data, widths, caption, header=True, font=7.4, pad=2.4,
+          align=None, numeric=()):
+    cell = ParagraphStyle("c", parent=ss["Normal"], fontName="Serif",
                           fontSize=font, leading=font * 1.25, textColor=INK)
-    hd = ParagraphStyle("ch", parent=cell, fontName="Times-Bold",
+    hd = ParagraphStyle("ch", parent=cell, fontName="Serif-Bold",
                         alignment=TA_CENTER)
     wrapped = [[Paragraph(v, hd if (header and r == 0) else cell)
                 if isinstance(v, str) else v for v in row]
@@ -108,11 +124,13 @@ def table(data, widths, caption, header=True, font=7.4, pad=2.4, align=None):
              ("LINEABOVE", (0, 0), (-1, 0), 0.8, INK),
              ("LINEBELOW", (0, 0), (-1, 0), 0.5, INK),
              ("LINEBELOW", (0, -1), (-1, -1), 0.8, INK)]
+    for cidx in numeric:
+        style.append(("ALIGN", (cidx, 1), (cidx, -1), "CENTER"))
     if align:
         for cidx, a in align.items():
             style.append(("ALIGN", (cidx, 0), (cidx, -1), a))
     t.setStyle(TableStyle(style))
-    return [Spacer(1, 5), P(caption, CAP), t, Spacer(1, 6)]
+    return [Spacer(1, 5), KeepTogether([P(caption, CAP), t]), Spacer(1, 6)]
 
 
 def figure(relpath, caption, width=COLW):
@@ -124,12 +142,14 @@ def figure(relpath, caption, width=COLW):
         w, h = im.size
     img = Image(str(p), width=width, height=width * h / w)
     img.hAlign = "CENTER"
-    return [Spacer(1, 4), img, P(caption, FIGCAP)]
+    # keep the picture and its caption in one column: a caption split across
+    # the break reads as two fragments
+    return [Spacer(1, 4), KeepTogether([img, P(caption, FIGCAP)])]
 
 
 def footer(canvas, doc):
     canvas.saveState()
-    canvas.setFont("Times-Roman", 8.5)
+    canvas.setFont("Serif", 8.5)
     canvas.setFillColor(INK)
     canvas.drawCentredString(PAGEW / 2, 12 * mm, str(canvas.getPageNumber()))
     canvas.restoreState()
@@ -326,6 +346,12 @@ story += [
       "propensity onto {0,1}, destroying the overlap the method rests on. This "
       "was an observed failure during development, not a hypothetical one, and "
       "is now enforced by a regression test.", BODY0),
+    *figure("docs/figures/crispn_architecture.png",
+            "Fig. 1. The certification pipeline. The stage drawn in green "
+            "carries the guarantee; every certified class leaves it with a "
+            "union-bounded conformal bound, and off-support classes leave it "
+            "refused.",
+            width=COLW * 0.74),
 
     P("<i>B. Dose contrast construction</i>", H2),
     P("Nitrogen is continuous but the estimand is discrete, so fields are "
@@ -481,7 +507,7 @@ story += [
         ["Under-issued", "76.7%", "—"],
     ], [38 * mm, 25 * mm, 22 * mm],
        "TABLE I<br/>C<font size=6>ERTIFICATION RESULTS ON THE </font>31,483"
-       "<font size=6>-FIELD BENCHMARK</font>"),
+       "<font size=6>-FIELD BENCHMARK</font>", numeric=(1, 2)),
     P("Coverage meets its target and false certification stays inside its "
       "budget. The asymmetry between over- and under-issuing is intended: a "
       "cautious error forgoes yield that was never at risk, whereas the "
@@ -502,7 +528,7 @@ story += [
         ["Over-issued", "0.7%", "0.7%", "[0.0%, 1.7%]"],
     ], [30 * mm, 20 * mm, 17 * mm, 23 * mm],
        "TABLE II<br/>S<font size=6>TABILITY OVER FIVE SEEDS AT </font>12,000 "
-       "<font size=6>FIELDS</font>"),
+       "<font size=6>FIELDS</font>", numeric=(1, 2, 3)),
     P("The result splits cleanly in two. The <i>safety</i> quantities are "
       "invariant: coverage is exactly 1.000 and class false certification "
       "exactly zero on every seed, with zero variance. The <i>yield</i> "
@@ -527,10 +553,15 @@ for _, r in lc.iterrows():
 
 story += [
     P("<i>C. Ablation: choice of effect learner</i>", H2),
+    P("Two standard criteria are used. Bias in the average treatment effect "
+      "(ATE) measures the error in the population-mean effect; the precision in "
+      "estimating heterogeneous effects (PEHE) is the root mean squared error "
+      "against the true per-field effect, and so rewards getting the variation "
+      "across fields right rather than only its average.", BODY0),
     *table(lrows, [27 * mm, 16 * mm, 15 * mm, 14 * mm, 16 * mm],
            "TABLE III<br/>E<font size=6>FFECT-LEARNER ABLATION. </font>PEHE "
            "<font size=6>IS ROOT MEAN SQUARED ERROR ON THE TRUE "
-           "PER-FIELD EFFECT</font>"),
+           "PER-FIELD EFFECT</font>", numeric=(2, 3, 4)),
     P("The predictive learners attain the lowest PEHE on this benchmark, which "
       "is a property of the generator rather than an argument for using them: "
       "they estimate a conditional mean well while carrying no guarantee, and "
@@ -547,7 +578,7 @@ story += [
         ["0.3", "66.4%", "6.7%", "0.0%", "1.000"],
         ["0.6", "60.9%", "6.2%", "0.0%", "1.000"],
     ], [20 * mm, 17 * mm, 16 * mm, 17 * mm, 18 * mm],
-       "TABLE IV<br/>D<font size=6>EGRADATION UNDER UNMEASURED CONFOUNDING</font>"),
+       "TABLE IV<br/>D<font size=6>EGRADATION UNDER UNMEASURED CONFOUNDING</font>", numeric=(1, 2, 3, 4)),
     P("Unconfoundedness is an assumption, so its failure must be quantified. As "
       "hidden confounding is introduced the method certifies fewer fields and "
       "smaller reductions, and coverage holds. The failure mode is retreat "
@@ -557,6 +588,8 @@ story += [
       "confounding, and no such proof is available.", BODY0),
 
     P("<i>E. Transfer and abstention</i>", H2),
+    P("Regions are held out one at a time; IGP denotes the Indo-Gangetic "
+      "Plain.", BODY0),
     *table([
         ["Held-out region", "Gate off: FCR", "Gate on"],
         ["Bangladesh-Delta", "0.0%", "abstain"],
@@ -567,7 +600,7 @@ story += [
         ["<b>Western-IGP</b>", "<b>25.0%</b>", "abstain"],
     ], [34 * mm, 24 * mm, 22 * mm],
        "TABLE V<br/>L<font size=6>EAVE-ONE-REGION-OUT TRANSFER. CLASS FALSE "
-       "CERTIFICATION WITH THE ABSTENTION TEST DISABLED AND ENABLED</font>"),
+       "CERTIFICATION WITH THE ABSTENTION TEST DISABLED AND ENABLED</font>", numeric=(1, 2)),
     P("With the test disabled the method transfers safely to four regions and "
       "fails on two, at 41.7% and 25.0% false certification, issuing confident "
       "and wrong certificates with no indication that anything is amiss. With "
@@ -581,15 +614,21 @@ story += [
     *table([
         ["Policy", "N saved", "Mean loss", "Harmed"],
         ["Status quo", "0.0 kg/ha", "0.00%", "0.0%"],
-        ["Blanket 25% cut", "35.1 kg/ha", "3.70%", "<b>26.4%</b>"],
-        ["CRISP-N certificate", "5.5 kg/ha", "0.56%", "<b>0.0%</b>"],
+        ["Blanket 25% cut", "35.0 kg/ha", "3.71%", "<b>26.6%</b>"],
+        ["CRISP-N certificate", "23.5 kg/ha", "2.34%", "<b>8.9%</b>"],
     ], [30 * mm, 21 * mm, 19 * mm, 18 * mm],
-       "TABLE VI<br/>P<font size=6>OLICY COMPARISON AT THE SAME TOLERANCE</font>"),
-    P("A blanket reduction saves six times more nitrogen and harms one field in "
-      "four doing so. The certified policy saves less and harms none. Which "
-      "trade is preferable is a policy question rather than a modelling one, "
-      "but only one of the two identifies in advance the fields it is about to "
-      "damage.", BODY0),
+       "TABLE VI<br/>P<font size=6>OLICY COMPARISON AT THE SAME TOLERANCE, "
+       "</font>31,483<font size=6> FIELDS</font>", numeric=(1, 2, 3)),
+    P("A blanket reduction releases 35.0 kg/ha and pushes 26.6% of fields past "
+      "the tolerance. The certified policy releases two thirds as much nitrogen "
+      "and harms a third as many fields, and unlike the blanket cut it names in "
+      "advance the fields it is about to put at risk. It does not harm none: "
+      "the guarantee is a 90% bound on a class, so a minority of fields within "
+      "a certified class still lose more than the tolerance, which is what the "
+      "8.9% column records. Which trade is preferable is a policy question "
+      "rather than a modelling one; what the method supplies is the ability to "
+      "state the figure in advance instead of discovering it at harvest. "
+      "Fig. 3(a) plots the three policies.", BODY0),
 
     P("<i>G. Cost of certifying classes rather than fields</i>", H2),
     *table([
@@ -600,7 +639,7 @@ story += [
         ["50%", "10.60", "1.22", "8.7×"],
     ], [16 * mm, 26 * mm, 20 * mm, 16 * mm],
        "TABLE VII<br/>C<font size=6>ONFORMAL BOUND WIDTH </font>(t/ha)"
-       "<font size=6>, INDIVIDUAL VS CLASS</font>"),
+       "<font size=6>, INDIVIDUAL VS CLASS</font>", numeric=(0, 1, 2, 3)),
     P("Per-field bounds are 8.7 to 18.2 times wider than class bounds and span "
       "4.2 to 10.6 t/ha, which exceeds the yield of the crop and is therefore "
       "unusable as advice. Certifying classes is what makes the numbers "
@@ -619,12 +658,18 @@ story += [
       "score on a benchmark whose noise level the authors chose is not a better "
       "model.", BODY0),
     *figure("docs/figures/colab_accuracy_paper.png",
-            "Fig. 1. Accuracy at two sample sizes. (a) Class coverage against "
+            "Fig. 2. Accuracy at two sample sizes. (a) Class coverage against "
             "the 0.90 target; both runs reach 1.000. (b) Class false "
             "certification against the 10% budget. (c) The auxiliary yield "
             "model, reported because it is the metric the comparison "
             "literature uses, not because the guarantee depends on it.",
-            width=COLW * 0.95),
+            width=COLW * 0.92),
+    *figure("docs/figures/crispn_tradeoff.png",
+            "Fig. 3. (a) The policies of Table VI. (b) Under rising hidden "
+            "confounding the method certifies fewer fields and smaller cuts "
+            "while class coverage holds at 1.000: it retreats rather than "
+            "fails.",
+            width=COLW * 0.86),
 ]
 
 # ========================================================== VII. DISCUSSION
