@@ -23,9 +23,11 @@ thousands of smallholder rice fields in South Asia.
 
 | | |
 |---|---|
-| Source | CIMMYT Research Data & Software Repository (Dataverse) |
-| Landing page | <https://data.cimmyt.org/dataverse/csisadvn> |
-| Handle | `hdl:11529/10549105` |
+| Title | Farmer field survey dataset underpinning 'Data-driven strategies to improve nitrogen use efficiency of rice farming in South Asia' |
+| Source | CIMMYT Research Data & Software Repository Network (Dataverse), CSISA collection |
+| Dataset page | <https://data.cimmyt.org/dataset.xhtml?persistentId=hdl:11529/10549105> |
+| Collection | <https://data.cimmyt.org/dataverse/csisadvn> |
+| Handle | `hdl:11529/10549105` (version 3, deposited Dec 2024) |
 | Scale | ~45,600 fields across releases; the published analysis used 31,483 monsoon-season fields |
 | Seasons | 2016–2021 |
 | Regions | 6 agro-regions across India, Bangladesh and Nepal |

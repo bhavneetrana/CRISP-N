@@ -52,7 +52,8 @@ TITLE_H = 58 * mm
 _FF = "/usr/share/fonts/truetype/freefont"
 for _name, _file in [("Serif", "FreeSerif"), ("Serif-Bold", "FreeSerifBold"),
                      ("Serif-Italic", "FreeSerifItalic"),
-                     ("Serif-BoldItalic", "FreeSerifBoldItalic")]:
+                     ("Serif-BoldItalic", "FreeSerifBoldItalic"),
+                     ("Mono", "FreeMono")]:
     pdfmetrics.registerFont(TTF(_name, f"{_FF}/{_file}.ttf"))
 pdfmetrics.registerFontFamily("Serif", normal="Serif", bold="Serif-Bold",
                               italic="Serif-Italic",
@@ -463,26 +464,86 @@ story += [
 story += [
     P("V.&nbsp;&nbsp;E<font size=8>XPERIMENTAL</font> "
       "S<font size=8>ETUP</font>", H1),
-    P("<i>Data.</i> The evaluation uses a semi-synthetic benchmark of 31,483 "
-      "fields calibrated to the South Asian rice survey analysed in [1], with a "
-      "Mitscherlich nitrogen response and a controllable hidden-confounding "
-      "parameter. The same pipeline runs on the real survey with one flag.",
+    P("<i>A. Survey data</i>", H2),
+    P("The work is built around the farmer field survey released alongside "
+      "[1]: <i>Farmer field survey dataset underpinning \u201cData-driven "
+      "strategies to improve nitrogen use efficiency of rice farming in South "
+      "Asia\u201d</i>, deposited in the CIMMYT Research Data and Software "
+      "Repository Network under the CSISA collection, version 3, handle "
+      "hdl:11529/10549105 [12]. The published analysis covers 31,483 "
+      "monsoon-season rice fields in six agro-regions of India, Bangladesh and "
+      "Nepal over the 2016\u20132021 seasons, each record carrying soil, "
+      "weather, variety, crop-establishment, fertiliser and yield variables.",
       BODY0),
-    P("<i>Why a benchmark.</i> This is a methodological necessity rather than a "
-      "convenience. Verifying coverage requires the yield a field would have "
-      "produced both with and without the reduction. A real field is observed "
-      "under one treatment only, so the counterfactual exists in no dataset, "
-      "and coverage is unmeasurable on observational data by construction. The "
-      "benchmark is therefore the only setting in which the central claim can "
-      "be checked at all. On real survey data the method still issues "
-      "certificates and reports nitrogen released, but coverage cannot be "
-      "evaluated.", BODY),
-    P("<i>Implementation.</i> Python with NumPy, pandas, scikit-learn, PyTorch "
-      "and EconML; single machine, CPU only, no GPU. Training takes 808 s at "
-      "31,483 fields and 33 s at 12,000. Inference is 24 ms for a single field "
-      "and 0.11 ms per field in batch. Code and a browser notebook that "
-      "reproduces every figure in roughly four minutes are available at "
-      "github.com/bhavneetrana/CRISP-N.", BODY),
+    P("The survey is distributed under the repository\u2019s own terms and is "
+      "not redistributed with the code. The loader reads a copy placed in "
+      "<font face=\"Mono\" size=7.6>data/raw/</font> and resolves column names "
+      "by alias across releases, printing what it matched, so no column has to "
+      "be renamed by hand. After the adjustment-set rule of Section IV-A "
+      "removes every nitrogen-derived column, fourteen covariates remain: "
+      "number of nitrogen splits, phosphorus and potassium rates, zinc "
+      "application, irrigation count, transplanting day of year, rainfall, and "
+      "soil pH, organic carbon, sand, clay, cation-exchange capacity and "
+      "nitrogen, together with field size.", BODY),
+
+    P("<i>B. The semi-synthetic benchmark</i>", H2),
+    P("Every number in Section VI comes from a benchmark of the same size as "
+      "the survey rather than from the survey file itself, and this is a "
+      "methodological necessity rather than a convenience. Verifying coverage "
+      "requires the yield a field would have produced both with and without "
+      "the reduction. A real field is observed under one treatment only, so "
+      "the counterfactual exists in no dataset, and coverage is unmeasurable "
+      "on observational data by construction. The benchmark is therefore the "
+      "only setting in which the central claim can be checked at all.", BODY0),
+    P("Yields are drawn from a Mitscherlich nitrogen response, which puts the "
+      "true per-field effect in closed form at every dose. Its parameters are "
+      "calibrated so that mean true relative loss brackets the published trial "
+      "evidence: about 1.3% at a 10% cut, 3.8% at 25% and 10% at 50%, against "
+      "the meta-analysis of [11], which found no detectable loss while at "
+      "least 75% of conventional nitrogen is retained. A hidden-confounding "
+      "parameter controls the share of yield variation driven by an "
+      "unmeasured variable that also shifts the applied rate, and is swept in "
+      "Section VI-D. Every output of a benchmark run is stamped "
+      "<font face=\"Mono\" size=7.6>source: synthetic</font>, and the same "
+      "pipeline runs on the survey with one flag, where it still issues "
+      "certificates and reports nitrogen released but cannot be scored for "
+      "coverage.", BODY),
+
+    P("<i>C. Metric definitions</i>", H2),
+    P("<i>Class coverage</i> is the share of class-by-dose cells whose true "
+      "class-mean effect fell at or below the issued upper bound. The union "
+      "bound is taken over the leaves actually fitted across the six doses, "
+      "30 in the reference run, and \u03b1 is divided by that count rather "
+      "than by a nominal one. <i>Class false certification</i> is the share of "
+      "<i>certified</i> cells whose true class-mean relative loss nevertheless "
+      "exceeded the 5% tolerance, and its field-level counterpart is the same "
+      "quantity computed over certified fields. <i>PEHE</i> is the root mean "
+      "squared error against the true per-field effect, and <i>ATE bias</i> "
+      "the signed error in the population-mean effect.", BODY0),
+
+    P("<i>D. Reproducibility</i>", H2),
+    P("The benchmark is generated with seed 20261207 and the estimation run "
+      "with seed 0; both are recorded in the run\u2019s report file. Nuisance "
+      "models are fitted by five-fold cross-fitting with propensities trimmed "
+      "at 0.02, 30% of fields are held out for conformal calibration, and the "
+      "domain-classifier gate abstains above an AUC of 0.95. Field classes "
+      "come from a depth-3 regression tree with at least 300 fields per leaf. "
+      "The dose grid is {0.10, 0.20, 0.25, 0.30, 0.40, 0.50}, the tolerance "
+      "\u03b5 = 0.05 and the budget \u03b1 = 0.10, so each dose is calibrated "
+      "at \u03b1/6 under the union bound.", BODY0),
+    P("Runs use Python 3.13 with NumPy 2.5, pandas 3.0, scikit-learn 1.9, "
+      "PyTorch 2.15 and EconML 0.17, on two CPU cores with no GPU. End to end "
+      "the pipeline takes 807.8 s at 31,483 fields and 33 s at 12,000; "
+      "inference is 24 ms for a single field and 0.11 ms per field in batch.",
+      BODY),
+    P("<i>Code and data availability.</i> The source, the configuration that "
+      "produced every number here, and a browser notebook that reproduces the "
+      "pipeline in roughly four minutes are available at "
+      "https://github.com/bhavneetrana/CRISP-N. Every table and figure in this "
+      "paper is generated by a script in that repository from the run\u2019s "
+      "report file, so none is transcribed by hand. The survey of Section V-A "
+      "must be obtained from the CIMMYT repository directly, under its own "
+      "terms; the benchmark needs no download.", BODY),
 ]
 
 # ============================================================= VI. RESULTS
@@ -762,6 +823,10 @@ for i, r in enumerate([
     "M. Islam <i>et al.</i>, “Can nano-urea partially replace conventional "
     "urea in rice cultivation? A systematic review and meta-analysis,” "
     "<i>Advances in Agriculture</i>, 2026.",
+    "S. Coggins <i>et al.</i>, “Farmer field survey dataset underpinning "
+    "‘Data-driven strategies to improve nitrogen use efficiency of rice "
+    "farming in South Asia’,” CIMMYT Research Data and Software "
+    "Repository Network, V3, 2024, hdl:11529/10549105.",
 ], 1):
     story.append(Paragraph(f"[{i}]&nbsp;&nbsp;{r}", REF))
 
