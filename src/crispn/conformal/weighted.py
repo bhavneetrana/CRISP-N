@@ -72,6 +72,15 @@ class ShiftWeights:
         p_src = np.clip(probs[:len(Xs)], *self.clip)
         self.share_clipped_ = float(
             ((p_src <= self.clip[0] + 1e-9) | (p_src >= self.clip[1] - 1e-9)).mean())
+        # Kish effective sample size of the calibration weights. A conformal
+        # quantile taken over n rows whose weight is concentrated on a few of
+        # them is really taken over ESS rows, so ESS - not n - says how much
+        # calibration data the bound actually rests on.
+        w_src = np.clip((p_src / (1.0 - p_src)) * self.ratio_const_,
+                        1e-6, self.max_weight)
+        self.n_calib_ = int(len(Xs))
+        ss = float(np.sum(w_src ** 2))
+        self.ess_ = float(w_src.sum() ** 2 / ss) if ss > 0 else float("nan")
         self.overlap_ok_ = bool(
             np.isfinite(self.auc_) and self.auc_ < self.auc_limit
             and self.share_clipped_ < 0.90)
@@ -79,8 +88,13 @@ class ShiftWeights:
 
     @property
     def diagnostics(self) -> dict:
+        ess = getattr(self, "ess_", float("nan"))
+        n_cal = getattr(self, "n_calib_", 0)
         return {"domain_auc": self.auc_,
                 "share_clipped": getattr(self, "share_clipped_", float("nan")),
+                "ess": ess,
+                "n_calib": n_cal,
+                "ess_frac": (ess / n_cal) if n_cal else float("nan"),
                 "overlap_ok": getattr(self, "overlap_ok_", False)}
 
     def weights(self, X: np.ndarray) -> np.ndarray:

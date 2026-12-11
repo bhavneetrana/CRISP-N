@@ -212,6 +212,27 @@ def run(options: PipelineOptions | None = None) -> dict:
                        "mean_cmsr": float(r2.cmsr.mean()),
                        "share_any_cut": float((r2.cmsr > 0).mean()),
                        "share_abstain": float(r2.abstain.mean())}
+                if weighted:
+                    # The gate's own diagnostics, one set per dose. Without
+                    # these a reader sees that a region was refused but not
+                    # on what evidence, so they are recorded here rather
+                    # than left on the certifier object.
+                    diag = getattr(c2, "shift_diagnostics_", {}) or {}
+                    if diag:
+                        aucs = [d["domain_auc"] for d in diag.values()]
+                        row.update({
+                            "domain_auc_mean": float(np.nanmean(aucs)),
+                            "domain_auc_max": float(np.nanmax(aucs)),
+                            "ess_min": float(np.nanmin(
+                                [d.get("ess", np.nan) for d in diag.values()])),
+                            "ess_frac_min": float(np.nanmin(
+                                [d.get("ess_frac", np.nan) for d in diag.values()])),
+                            "share_clipped_max": float(np.nanmax(
+                                [d["share_clipped"] for d in diag.values()])),
+                            "doses_gated": int(sum(
+                                not d["overlap_ok"] for d in diag.values())),
+                            "n_doses": int(len(diag)),
+                        })
                 if res.has_oracle:
                     row.update(cov.false_certification(r2, te))
                     row["group_coverage_focal"] = float(

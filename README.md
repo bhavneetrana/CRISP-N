@@ -88,6 +88,19 @@ Or with Docker: `docker build -t crispn . && docker run -p 8000:8000 crispn`
 **On the real CIMMYT survey:** drop the CSV into `data/raw/` and add `--data real`.
 Columns resolve by alias — no renaming. See **[data/README.md](data/README.md)**.
 
+Once the CSV is in place, the empirical validation that an observational survey
+*can* support — certification rate, learned classes, agronomic plausibility and
+covariate-shift gate behaviour, but **not** coverage or false certification,
+which need counterfactuals — is produced by:
+
+```bash
+python scripts/evaluate_real_survey.py            # writes results/real/
+python scripts/build_table8_latex.py --strict     # LaTeX tables from that run
+```
+
+The first refuses to run on generated data unless `--allow-synthetic` is passed,
+and stamps the source on every row when it does.
+
 > At small sample sizes nothing is certified. That is correct behaviour, not a bug:
 > the bounds are honestly too wide, so the method abstains. Certificates start
 > appearing around 30k fields.
