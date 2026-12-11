@@ -63,5 +63,19 @@ shape, minus the ground-truth columns.
 | `figures/fig_confounding.png` | how fast the guarantee degrades |
 | `figures/fig_transfer.png` | cross-region transfer, weighted and not |
 
+## A note on the two transfer files
+
+`transfer_leave_one_region_out.csv` is from the original pipeline run, whose
+covariate-shift gate was shown the `region` one-hots. That made the domain
+classifier separate held-out from calibration fields perfectly (AUC 1.000) and
+the gate refuse all six regions, so its `weighted=True` rows record a refusal
+rather than a measurement.
+
+`transfer_gate_comparison.csv` is the corrected run. The gate is fitted on the
+agronomic covariates only, and the file carries both behaviours side by side so
+the difference is auditable. Table V of the paper reads from this file. The
+unweighted (`gate off`) columns agree across the two files; only the gated ones
+changed.
+
 Interpretation, caveats and the inconvenient findings are in
 [`../docs/RESULTS.md`](../docs/RESULTS.md).

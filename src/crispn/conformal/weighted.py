@@ -54,7 +54,11 @@ class ShiftWeights:
     clip: tuple[float, float] = (0.02, 0.98)
     max_weight: float = 50.0
     auc_limit: float = 0.95
-    """AUC above which source and target are treated as non-overlapping."""
+    """AUC above which source and target are treated as non-overlapping.
+
+    Measured on the design columns the gate is allowed to see. Leaving the
+    stratifying column in that set makes the test circular: see MaskedShift.
+    """
 
     def fit(self, X_source: np.ndarray, X_target: np.ndarray):
         Xs = np.asarray(X_source, float)
@@ -101,6 +105,44 @@ class ShiftWeights:
         p = np.clip(self.clf_.predict_proba(np.asarray(X, float))[:, 1], *self.clip)
         w = (p / (1.0 - p)) * self.ratio_const_
         return np.clip(w, 1e-6, self.max_weight)
+
+
+class MaskedShift:
+    """A fitted ShiftWeights that sees only some of the design columns.
+
+    The gate asks whether calibration and target fields are distinguishable.
+    If the column that defines the split is itself a feature - the region
+    one-hot, in leave-one-region-out - the classifier separates them perfectly
+    whatever the agronomy, the AUC is 1 by construction and the test answers a
+    question nobody asked. Masking those columns leaves the test measuring
+    covariate shift rather than the label it was given.
+
+    Call sites pass this object where a ShiftWeights went, so it exposes the
+    same surface and applies the mask on the way in.
+    """
+
+    def __init__(self, inner: ShiftWeights, cols: np.ndarray,
+                 excluded: list[str] | None = None):
+        self.inner = inner
+        self.cols = np.asarray(cols, int)
+        self.excluded = list(excluded or [])
+
+    def weights(self, X: np.ndarray) -> np.ndarray:
+        return self.inner.weights(np.asarray(X, float)[:, self.cols])
+
+    @property
+    def overlap_ok_(self) -> bool:
+        return self.inner.overlap_ok_
+
+    @property
+    def auc_(self) -> float:
+        return self.inner.auc_
+
+    @property
+    def diagnostics(self) -> dict:
+        d = dict(self.inner.diagnostics)
+        d["shift_features_masked"] = len(self.excluded)
+        return d
 
 
 def _auc(y: np.ndarray, s: np.ndarray) -> float:

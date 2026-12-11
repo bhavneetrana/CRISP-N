@@ -212,9 +212,11 @@ story += [
       "releasing 23.5 kg N/ha, with class coverage of 1.000 against a 0.90 "
       "target and class false certification of 8.3% against a 10% budget. "
       "Coverage is 1.000 on every one of five random seeds. Transferred to an "
-      "unseen region without its abstention test the method fails silently at a "
-      "41.7% false certification rate; with the test enabled it declines every "
-      "field in that region.", ABS),
+      "unseen region with no abstention test the method fails silently at a "
+      "41.7% false certification rate; the covariate-shift gate and its "
+      "weighting reduce this to 16.7%, still outside the 10% budget, so "
+      "cross-region transfer is reported as a limitation rather than a "
+      "solved problem.", ABS),
     P("<i>Index Terms</i>—conformal prediction, causal inference, nitrogen "
       "use efficiency, precision agriculture, distribution-free uncertainty, "
       "selective prediction, doubly-robust estimation.", IDX),
@@ -254,7 +256,8 @@ story += [
         "with monotone enforcement along the dose ladder.",
         "A covariate-shift abstention test that declines to answer on "
         "populations unlike the calibration data, evaluated by "
-        "leave-one-region-out transfer.",
+        "leave-one-region-out transfer, including the respect in which it "
+        "is not yet sufficient.",
         "An evaluation reporting coverage, false certification, seed stability, "
         "learner ablation, a confounding sweep, and the measured cost of "
         "certifying classes rather than individual fields.",
@@ -410,7 +413,11 @@ story += [
     P("A certificate calibrated on one population need not hold on another. "
       "Following [9], a domain classifier is cross-fitted to separate "
       "calibration from target fields and its output converted to importance "
-      "weights. Where its AUC exceeds 0.95 the populations are judged separable "
+      "weights. The classifier sees the agronomic covariates only: handed the "
+      "column that defines the split it would separate the two sets perfectly "
+      "whatever the agronomy, refusing every transfer by construction rather "
+      "than on evidence. Where its AUC exceeds 0.95 the populations are "
+      "judged separable "
       "and the method abstains for that dose, returning no recommendation "
       "rather than an unreliable one. The effective sample size and the share "
       "of clipped weights are reported alongside.", BODY0),
@@ -605,6 +612,21 @@ story += [
 ]
 
 # ---- learner ablation, read from the committed run -------------------------
+# Table V is read from the leave-one-region-out comparison rather than typed.
+_loro = pd.read_csv(RES / "transfer_gate_comparison.csv")
+loro_rows = [["Region", "No gate", "AUC", "Abst.", "Cert.", "Gated"]]
+for _, _r in _loro.iterrows():
+    _fcr = _r["masked_gate_class_fcr"]
+    _cell = "n/a" if _fcr != _fcr else f"{_fcr:.1%}"
+    loro_rows.append([
+        _r["held_out_region"].replace("Bangladesh-", "Bangl.-"),
+        f"{_r['gate_off_class_fcr']:.1%}",
+        f"{_r['masked_gate_auc']:.3f}",
+        f"{_r['masked_gate_abstain']:.0%}",
+        f"{_r['masked_gate_certified']:.0%}",
+        f"<b>{_cell}</b>" if (_fcr == _fcr and _fcr > 0) else _cell,
+    ])
+
 lc = pd.read_csv(RES / "learner_comparison.csv").sort_values("pehe")
 lrows = [["Learner", "Kind", "ATE bias", "PEHE", "Spearman"]]
 for _, r in lc.iterrows():
@@ -651,25 +673,24 @@ story += [
     P("<i>E. Transfer and abstention</i>", H2),
     P("Regions are held out one at a time; IGP denotes the Indo-Gangetic "
       "Plain.", BODY0),
-    *table([
-        ["Held-out region", "Gate off: FCR", "Gate on"],
-        ["Bangladesh-Delta", "0.0%", "abstain"],
-        ["Central-India", "0.0%", "abstain"],
-        ["<b>Eastern-IGP</b>", "<b>41.7%</b>", "abstain"],
-        ["Nepal-Terai", "0.0%", "abstain"],
-        ["Southern-India", "0.0%", "abstain"],
-        ["<b>Western-IGP</b>", "<b>25.0%</b>", "abstain"],
-    ], [34 * mm, 24 * mm, 22 * mm],
-       "TABLE V<br/>L<font size=6>EAVE-ONE-REGION-OUT TRANSFER. CLASS FALSE "
-       "CERTIFICATION WITH THE ABSTENTION TEST DISABLED AND ENABLED</font>", numeric=(1, 2)),
-    P("With the test disabled the method transfers safely to four regions and "
-      "fails on two, at 41.7% and 25.0% false certification, issuing confident "
-      "and wrong certificates with no indication that anything is amiss. With "
-      "the test enabled it abstains on all six. The gate is therefore "
-      "conservative: it refuses four regions where it would have been correct, "
-      "in exchange for refusing the two where it would have caused harm. For "
-      "an advisory system that is the right trade, and it is reported here "
-      "rather than tuned away.", BODY0),
+    *table(loro_rows, [23 * mm, 13 * mm, 12 * mm, 11 * mm, 11 * mm, 13 * mm],
+           "TABLE V<br/>L<font size=6>EAVE-ONE-REGION-OUT TRANSFER. CLASS FALSE "
+           "CERTIFICATION WITHOUT THE GATE, AND THE GATE\u2019S OWN "
+           "BEHAVIOUR</font>", numeric=(1, 2, 3, 4, 5)),
+    P("With no gate the method transfers safely to four regions and fails on "
+      "two, at 41.7% and 25.0% class false certification, with no sign that "
+      "anything is amiss. What the gate may see then decides how much it "
+      "helps: shown the region label it scores 1.000 on all six and refuses "
+      "every one, which is safe but vacuous. Withholding that column leaves "
+      "AUCs of 0.855 to 0.968 and a gate that discriminates.", BODY0),
+    P("Southern-India exceeds the 0.95 limit and is refused at every dose; "
+      "four of the remaining five transfer with no class falsely certified. "
+      "Eastern-IGP is the honest failure: weighting cuts it from 41.7% to "
+      "16.7%, a large reduction still outside the 10% budget, on an AUC of "
+      "0.869 the gate accepted. Western-IGP falsely certifies no class, but "
+      "9.3% of its certified fields still lose more than the tolerance. "
+      "Transfer is improved and not solved, and 0.95 is too permissive at "
+      "least for Eastern-IGP.", BODY),
 
     P("<i>F. Policy value</i>", H2),
     *table([
@@ -782,8 +803,10 @@ story += [
       "fields it certified 81.7% at a mean reduction of 16.1%, releasing "
       "23.5 kg N/ha, with class coverage of 1.000 against a 0.90 target and "
       "false certification of 8.3% against a 10% budget; coverage was 1.000 on "
-      "every one of five seeds. The abstention test converts a silent 41.7% "
-      "failure on an unseen region into a refusal to answer. The quantity of "
+      "every one of five seeds. On an unseen region the abstention test and its "
+      "weighting cut a silent 41.7% failure to 16.7%, above the budget but no "
+      "longer invisible, and refuse outright the one region whose covariates "
+      "fall furthest from the calibration set. The quantity of "
       "advice the method is willing to issue varies with the data; whether it "
       "keeps the promises it does issue does not.", BODY0),
 ]

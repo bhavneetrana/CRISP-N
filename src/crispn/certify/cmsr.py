@@ -56,7 +56,7 @@ from ..causal.learners import build as build_learner
 from ..causal.nuisance import LGBM_KW, cross_fit, overlap_diagnostics
 from ..config import CertificationConfig, ContrastConfig
 from ..conformal.split_conformal import OneSidedConformal
-from ..conformal.weighted import ShiftWeights, WeightedOneSidedConformal
+from ..conformal.weighted import MaskedShift, ShiftWeights, WeightedOneSidedConformal
 from ..data import schema as sch
 from ..data.preprocess import DesignSpec, build_contrast, trim_by_propensity
 from .subgroup import SubgroupModel, count_leaves, fit_subgroups
@@ -130,6 +130,7 @@ class CMSRCertifier:
                  cert: CertificationConfig | None = None,
                  contrast: ContrastConfig | None = None,
                  seed: int = 0,
+                 shift_exclude: tuple[str, ...] = ("region",),
                  calibration_fraction: float = 0.40,
                  score: str = "cqr",
                  n_folds: int = 5,
@@ -145,6 +146,8 @@ class CMSRCertifier:
         self.n_folds = n_folds
         self.tree_depth = tree_depth
         self.min_samples_leaf = min_samples_leaf
+        # Design-column prefixes hidden from the covariate-shift gate.
+        self.shift_exclude = tuple(shift_exclude)
         self.with_individual_bounds = with_individual_bounds
         self.models_: dict[float, DoseModel] = {}
         self.diagnostics_: list[dict] = []
@@ -160,6 +163,12 @@ class CMSRCertifier:
         # full survey rather than on each dose contrast is what keeps the
         # feature space identical between fitting and certification.
         self.design_ = DesignSpec.fit(df, numeric, categorical)
+        names = self.design_.names
+        self.shift_cols_ = np.array(
+            [i for i, nm in enumerate(names)
+             if not any(nm.startswith(p) for p in self.shift_exclude)], int)
+        self.shift_excluded_ = [nm for nm in names
+                                if any(nm.startswith(p) for p in self.shift_exclude)]
 
         # Observational yield model at the field's own rate. Nitrogen is a
         # feature here on purpose: this is the denominator that converts an
@@ -302,7 +311,7 @@ class CMSRCertifier:
                 # Shift weighting applies to the CLASS bound, which is what
                 # drives CMSR. Weighting only the individual conformal bound
                 # would leave the certificate itself uncorrected.
-                shift_g = ShiftWeights(seed=self.seed).fit(m.calib_X, X)
+                shift_g = self._shift(m.calib_X, X)
                 self.shift_diagnostics_[dose] = shift_g.diagnostics
                 if shift_g.overlap_ok_:
                     upper[:, j] = m.subgroups.upper_weighted(X, shift_g.weights)
@@ -315,7 +324,7 @@ class CMSRCertifier:
 
             if m.conformal is not None:
                 if weighted and m.calib_X is not None:
-                    shift = ShiftWeights(seed=self.seed).fit(m.calib_X, X)
+                    shift = self._shift(m.calib_X, X)
                     wc = WeightedOneSidedConformal(alpha=m.conformal.alpha,
                                                    seed=self.seed)
                     qhat_cal = m.conformal.qhat_model_.predict(m.calib_X)
@@ -351,6 +360,14 @@ class CMSRCertifier:
 
     def diagnostics_frame(self) -> pd.DataFrame:
         return pd.DataFrame(self.diagnostics_)
+
+    def _shift(self, calib_X: np.ndarray, X: np.ndarray):
+        """Fit the gate, hiding any design columns named in shift_exclude."""
+        cols = getattr(self, "shift_cols_", None)
+        if cols is None or len(cols) == len(self.design_.names):
+            return ShiftWeights(seed=self.seed).fit(calib_X, X)
+        inner = ShiftWeights(seed=self.seed).fit(calib_X[:, cols], X[:, cols])
+        return MaskedShift(inner, cols, self.shift_excluded_)
 
     def rules(self, dose: float) -> str:
         return self.models_[dose].subgroups.rules()
