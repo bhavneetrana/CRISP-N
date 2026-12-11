@@ -178,19 +178,35 @@ doc.addPageTemplates([
     PageTemplate(id="rest", frames=f_rest, onPage=footer),
 ])
 
+def _author_row():
+    """Two authors in side-by-side cells, each name over its affiliation."""
+    aff = ("School of Computing Science and Engineering<br/>"
+           "Galgotias University, Greater Noida, India")
+    cells = [[P(name, AUTH), P(aff, AFF)]
+             for name in ("Bhavneet Rana", "Abhinav Kumar")]
+    half = (COLW * 2 + GUT) / 2
+    t = Table([cells], colWidths=[half, half])
+    t.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"),
+                           ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                           ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+                           ("TOPPADDING", (0, 0), (-1, -1), 0),
+                           ("BOTTOMPADDING", (0, 0), (-1, -1), 0)]))
+    return t
+
+
 story = []
 
 # ============================================================== TITLE BLOCK
 story += [
     P("Certified Maximum Safe Reduction: Simultaneously Valid "
       "Conformal Bounds on the Yield Cost of Nitrogen Reduction in Rice", TITLE),
-    P("Bhavneet Rana", AUTH),
-    P("School of Computing Science and Engineering<br/>"
-      "Galgotias University, Greater Noida, India", AFF),
-    Spacer(1, 4),
-    P("Abhinav Kumar", AUTH),
-    P("School of Computing Science and Engineering<br/>"
-      "Galgotias University, Greater Noida, India", AFF),
+    # IEEE conference style: authors side by side, which keeps the block
+    # inside the title frame now that a supervisor line sits beneath it
+    _author_row(),
+    Spacer(1, 5),
+    P("Under the supervision of", AFF),
+    P("Mr Saddam Hossain", AUTH),
+    P("Assistant Professor", AFF),
 ]
 
 # ================================================================= ABSTRACT
