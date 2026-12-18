@@ -1,0 +1,306 @@
+\documentclass[conference,a4paper]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage[T1]{fontenc}
+\usepackage{cite,amsmath,amssymb,amsthm,booktabs,graphicx,url,array}
+\usepackage{algorithm,algpseudocode}
+\newtheorem{proposition}{Proposition}
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\Pr}{\mathbb{P}}
+\algrenewcommand\algorithmicindent{1em}
+
+\begin{document}
+
+\title{CRISP-N: Certifying Safe Nitrogen Reductions\\in Rice with Controlled Error}
+
+% Add e-mail addresses (IEEE asks for at least the corresponding author's).
+% If the venue reviews double-blind, remove names, affiliations, the
+% acknowledgment and the GitHub link before submitting.
+\author{\IEEEauthorblockN{Anonymous submission}}
+
+\maketitle
+
+\begin{abstract}
+Many rice farmers in South Asia apply more nitrogen than the crop can use, yet a cut that is harmless on one field costs yield on another. Data-driven tools predict yield and recommend the best-looking rate. They do not say how often the advice is wrong. We present CRISP-N, which certifies how far a class of fields can cut its nitrogen while losing at most 5\% of its yield on average, and which refuses when the data cannot support an answer. It estimates the effect of every field lowering its own rate with a doubly robust score, learns readable field classes on one part of the survey, tests increasing cuts on the rest in order, and refuses cells where the data barely overlap. On 100 new synthetic surveys of 31{,}483 fields with a 10\% error budget, CRISP-N issued a false certificate in 0 and released 40.6~kg~N/ha, 80\% of what an oracle could release with the same classes. A blanket 25\% cut was wrong somewhere in 76 surveys, and a yield-prediction policy in 100. Error control held for other response shapes and heavy-tailed noise, but not when an unrecorded factor hides the benefit of nitrogen: then 28 of 30 surveys contained a false certificate. A guard calibrated on the recorded drivers of nitrogen use cut that to 0 for moderate hidden bias, at the price of about half the nitrogen release, and did not remove it for strong bias. Certificates did not transfer to an unseen region unless a local sample was added.
+\end{abstract}
+
+\begin{IEEEkeywords}
+causal inference, modified treatment policy, multiple testing, nitrogen use efficiency, precision agriculture, selective prediction
+\end{IEEEkeywords}
+
+\section{Introduction}
+Nitrogen drives rice yield, and much of it is wasted. A survey of more than 31{,}000 South Asian rice fields found that 55\% of farmers overuse nitrogen and that the region could save 18~kg~N/ha without losing yield~\cite{coggins2025}. The surplus costs farmers and governments money, pollutes water and adds to greenhouse gas emissions.
+
+Knowing that a surplus exists does not tell a farmer whether \emph{this} field has one. The safe cut depends on soil supply, water, variety and sowing date, and these differ between neighbouring plots. The stakes are also uneven: a correct cut saves a little money, and a wrong one costs part of the harvest. A farmer who is offered a recommendation with no stated error rate has good reason to ignore it.
+
+A useful recommendation would read: ``fields of this kind can cut nitrogen by 25\% and lose at most 5\% of their yield on average, and the chance that anything in this table is wrong is at most 10\%.'' Three things make such a statement hard to produce. It concerns the \emph{effect} of changing nitrogen, while survey data only show what farmers chose to apply. It needs an upper bound on a loss, where a point estimate is not enough. And a table holds many statements, so errors accumulate unless they are controlled together.
+
+This paper makes four contributions.
+\begin{itemize}
+\item \textbf{Formulation.} We define a certificate as a claim about what a farmer actually does, which is to lower the field's own rate by a fraction $d$. We control the probability that \emph{any} certificate issued from a survey is false.
+\item \textbf{Method.} We combine a doubly robust score for this effect, readable classes learned on separate data, a dose ladder that is tested in order, and a refusal rule for cells where the data barely overlap. Adding doses to the ladder costs no statistical power at the smaller doses.
+\item \textbf{Measured error rates.} We run the whole procedure on 100 new synthetic surveys, none used to design it, and count how often it issues a false certificate, next to eight alternatives.
+\item \textbf{Failure analysis.} We show where the guarantee breaks, namely hidden confounding in one direction and transfer to an unseen region, and we test a remedy for each, among them a guard calibrated on the recorded drivers of nitrogen use.
+\end{itemize}
+
+\section{Related Work}
+\textbf{Prediction of rice yield and nitrogen use.} Coggins et al.~\cite{coggins2025} analysed field surveys from India, Nepal and Bangladesh to locate nitrogen overuse. Nayak et al.~\cite{nayak2024} fitted random forests to 15{,}876 Indian field records, which explained 29--52\% of yield variation depending on the state, and compared targeted with blanket nitrogen rates. Neither study states how often its recommendations would be wrong.
+
+\textbf{Causal estimation.} Fertiliser is not assigned at random, so a good yield model can still give the wrong nitrogen response. Iatrou et al.~\cite{iatrou2026} made this point for rice and reported that double machine learning found responsive plots better than XGBoost on one 89.2~ha farm. The tools are well established: cross-fitting~\cite{chernozhukov2018}, doubly robust learners~\cite{kennedy2023}, and modified treatment policies, which describe interventions that shift each unit's own exposure~\cite{haneuse2013,diaz2023}. Policy learning~\cite{athey2021} optimises the average outcome of a rule. It does not certify the individual entries of a recommendation table.
+
+\textbf{Uncertainty in prescriptions.} Khan et al.~\cite{khan2026} are closest to our goal. They pass conformal yield intervals~\cite{romano2019} into profit bounds and abstain when the bounds are uninformative. Their coverage is marginal and concerns a predicted yield, so it covers neither the effect of changing nitrogen nor a whole table at once. Conformal methods also exist for individual treatment effects~\cite{lei2021,alaa2023} and for covariate shift~\cite{tibshirani2019}. They bound one unit's outcome. Section~\ref{sec:main} shows that such a bound is too wide to certify any cut here, and informative distribution-free bounds that hold conditionally on a field's covariates are known to be impossible without further assumptions~\cite{barber2021}.
+
+\textbf{Unrecorded confounding.} Sensitivity analysis asks how strong a hidden factor must be to overturn a causal estimate. Cinelli and Hazlett~\cite{cinelli2020} suggest benchmarking that strength against recorded covariates. Our guard (Section~\ref{sec:guard}) does this for the bound of a certificate.
+
+We are not aware of a nitrogen study for rice that controls the probability of any false recommendation in the table it issues.
+
+\section{Problem Statement}
+For each field we observe covariates $X$ (soil, weather, variety, region and management), the applied nitrogen $N$ and the yield $Y$. Let $Y(n)$ be the yield the field would have had at rate $n$. A \emph{class} $g$ is a set of fields defined by a few readable rules on $X$. For a cut $d\in D=\{0.10,0.20,0.25,0.30,0.40,0.50\}$ and a tolerance $\varepsilon=0.05$, the class tolerates the cut if
+\begin{equation}
+\E\!\left[Y(N)-Y((1-d)N)\mid g\right]\le \varepsilon\,\E\!\left[Y(N)\mid g\right].
+\label{eq:claim}
+\end{equation}
+Both sides refer to each field's own current rate, so (\ref{eq:claim}) describes exactly what happens if every farmer in the class follows the advice. Field trials informed the tolerance: a meta-analysis of 318 paired observations found no detectable yield penalty when at least 75\% of conventional nitrogen was kept and nano-urea was sprayed in place of the rest~\cite{islam2026}.
+
+The output is one cut $\hat d_g$ for each class, where $\hat d_g=0$ means that the method abstains. A certificate is \emph{false} if $\hat d_g>0$ and (\ref{eq:claim}) does not hold at $\hat d_g$. We require
+\begin{equation}
+\Pr\left(\text{at least one certificate is false}\right)\le\alpha=0.10,
+\label{eq:fwer}
+\end{equation}
+where the probability is over surveys.
+
+We make three assumptions. (A1) No unrecorded factor influences both nitrogen and yield once $X$ is known. (A2) The reduced rates $(1-d)N$ are rates that similar fields already use. (A3) One field's nitrogen does not change another field's yield. A survey cannot verify (A1), so Section~\ref{sec:hidden} measures what happens when it fails.
+
+\section{Method}
+\subsection{A score for the effect of cutting one's own rate}
+Let $\mu(x,n)=\E[Y\mid X{=}x,N{=}n]$ be the yield surface and let $r_d(x,n)$ be the ratio between the density of the reduced rate $(1-d)N$ and the density of the observed rate $N$, both given $X=x$. For each field we compute
+\begin{multline}
+\eta_d=(1-\varepsilon)Y-\mu(X,(1-d)N)\\
+-r_d(X,N)\bigl\{Y-\mu(X,N)\bigr\}.
+\label{eq:score}
+\end{multline}
+Under (A1)--(A3), $\E[\eta_d\mid g]\le0$ holds exactly when (\ref{eq:claim}) holds. The first two terms compare the tolerated yield with the predicted yield after the cut. The last term corrects errors of the yield model with fields that already use rates near $(1-d)N$. The score is doubly robust: its mean is correct if either $\mu$ or $r_d$ is correct, and otherwise its bias is the product of their errors~\cite{diaz2023}.
+
+We fit $\mu$ with gradient-boosted trees. We obtain $r_d$ from a classifier that separates observed pairs $(X,N)$ from shifted pairs $(X,(1-d)N)$, since its odds equal the density ratio. This design needs no reference rate and no dose bands, and every field contributes to every dose.
+
+\subsection{Classes that can be read and that do not bias the test}
+We split the survey at random. The \emph{discovery} part (40\%) fits a yield surface, predicts the relative loss of each field at $d=0.25$ and fits a regression tree of depth three to that prediction. Its leaves are the classes (Fig.~\ref{fig:tree}). Because the remaining \emph{calibration} part (60\%) plays no role in choosing the classes, it can test them without selection bias. All doses share the same classes, so each class has one well-defined dose ladder.
+
+On the calibration part we compute (\ref{eq:score}) with five-fold cross-fitting: the models that score a field never saw that field.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_tree.pdf}
+\caption{Class tree and certificates from one synthetic survey. Each leaf is a class and receives one certified cut. The upper bound is the class's bound on relative yield loss at that cut, and the true loss is computed from the benchmark's response curves. SOC is soil organic carbon (\%).}
+\label{fig:tree}
+\end{figure}
+
+\subsection{Bounds and the ordered test}
+For class $g$ with $n_g$ calibration fields, let $\bar\eta_{g,d}$ and $s_{g,d}$ be the mean and the standard deviation of the scores. The upper confidence bound is
+\begin{equation}
+U_{g,d}=\bar\eta_{g,d}+t_{1-\alpha/|G|,\,n_g-1}\;s_{g,d}/\sqrt{n_g}.
+\label{eq:bound}
+\end{equation}
+We test the doses in increasing order and stop at the first dose with $U_{g,d}>0$ or whose cell is refused by the overlap gate of Section~\ref{sec:gate}. The certified cut is the last dose that passed (Algorithm~\ref{alg}).
+
+\begin{algorithm}[t]
+\caption{CRISP-N}
+\label{alg}
+\begin{algorithmic}[1]
+\Require survey $(X_i,N_i,Y_i)$, doses $D$, tolerance $\varepsilon$, budget $\alpha$, guard $k\ge0$
+\State split the survey into discovery $A$ and calibration $B$
+\State on $A$: fit $\mu$, predict relative loss at $d=0.25$, fit a depth-3 tree; its leaves form $G$
+\State on $B$: cross-fit $\mu$ and $r_d$, compute $\eta_d$ by (\ref{eq:score})
+\State if $k>0$: compute the hidden-bias benchmark $\Delta_{g,d}$
+\For{each class $g\in G$}
+  \State $\hat d_g\gets0$
+  \For{$d\in D$ in increasing order}
+    \State \textbf{if} cell $(g,d)$ is refused \textbf{or} $U_{g,d}+k\Delta_{g,d}>0$ \textbf{then break}
+    \State $\hat d_g\gets d$
+  \EndFor
+\EndFor
+\State \Return $\{(g,\hat d_g)\}$; $\hat d_g=0$ means ``no certificate''
+\end{algorithmic}
+\end{algorithm}
+
+\begin{proposition}
+Fix the classes $G$ learned on the discovery part. Suppose that for every class $g$ and every dose $d$ at which (\ref{eq:claim}) fails, $\Pr(U_{g,d}\le0)\le\alpha/|G|+o(1)$. Then the probability that at least one certificate is false is at most $\alpha+o(1)$.
+\end{proposition}
+\begin{proof}
+Consider a class $g$ with at least one intolerable dose and let $d'_g$ be the smallest one. If $\hat d_g$ is intolerable then $\hat d_g\ge d'_g$, so the ladder passed $d'_g$, which requires $U_{g,d'_g}\le0$. This event has probability at most $\alpha/|G|+o(1)$. Summing over the classes gives the result.
+\end{proof}
+
+This is the standard argument for testing hypotheses in a fixed order~\cite{marcus1976}. Its benefit is practical. A union bound over all cells would test each one at $\alpha/(|G||D|)$, which is six times stricter with six doses. The ordered test uses $\alpha/|G|$ for any number of doses.
+
+\subsection{Overlap gate}
+\label{sec:gate}
+A dose is only testable in a class if fields in that class already use rates near $(1-d)N$. Where they do not, the weights $r_d$ become extreme and the normal approximation behind (\ref{eq:bound}) fails. We refuse a cell when the effective sample size of the class or of its density-ratio weights, $(\sum_i r_i)^2/\sum_i r_i^2$, falls below 150. The rule uses no yields. A refusal only ends the ladder earlier, so the event of a false certificate with the gate is contained in the event without it, and the proposition below holds with the gate as well.
+
+\subsection{Guard against hidden confounding}
+\label{sec:guard}
+Assumption (A1) cannot be tested, but its size can be benchmarked. We take the three recorded covariates that best predict the farmer's nitrogen rate, hide each in turn, refit a plug-in yield surface without it and record how far the estimated loss of each class moves at each dose. The largest of the three moves, in t/ha, is $\Delta_{g,d}$. The guarded bound is $U_{g,d}+k\Delta_{g,d}$. Setting $k=2$ says that an unrecorded factor is at most twice as strong as the strongest recorded one. This is a judgement. The data cannot confirm it. Since the guard only adds to the bound, it can only shorten the ladder.
+
+The premise of the proposition is asymptotic. It holds when the score means are approximately normal and the product of the errors of $\mu$ and $r_d$ vanishes faster than $n^{-1/2}$. It is therefore weaker than a distribution-free guarantee, and Section~\ref{sec:results} checks it empirically.
+
+\section{Experimental Design}
+\subsection{Synthetic surveys}
+No survey records the yield a field would have had at another rate, so error rates can only be measured where the truth is known. We generate complete surveys. No real farm record enters them, and their results are evidence about the \emph{method}, not about South Asian soils.
+
+Each survey has 31{,}483 fields, the size of the survey in~\cite{coggins2025}, in six regions. Yield follows a Mitscherlich response, $Y(n)=y_{\max}(1-e^{-k(n+n_0)})$, plus a small effect of splitting the dose and Gaussian noise. Attainable yield $y_{\max}$, curvature $k$ and soil supply $n_0$ depend on soil, water, variety and region and also vary randomly between fields. Farmers on better soils with more irrigation apply more nitrogen, so a naive comparison of rates is confounded. Every survey draws new regional soils, climates, nitrogen rates and response curves. The replicates therefore differ as environments and not only as samples. Averaged over the 100 surveys, a uniform 25\% cut costs 2.9\% of yield.
+
+Certificates are scored on 60{,}000 new fields from the same environment, using the true response of each field at its own rate.
+
+\subsection{Compared policies}
+\begin{itemize}
+\item \textbf{Blanket 25\%:} the same cut everywhere.
+\item \textbf{Yield surface:} each field receives the largest cut whose predicted loss is at most 5\%. This represents predictive practice.
+\item \textbf{Conformal, per field:} as above, but the split-conformal 90\% lower bound on the field's yield after the cut must stay within the tolerance.
+\item \textbf{Point estimate:} our classes and scores, certified when the mean score is at most zero.
+\item \textbf{Uncorrected bound:} each cell tested at level $\alpha$, with the overlap gate.
+\item \textbf{Union bound:} each cell tested at $\alpha/(|G||D|)$, with the overlap gate.
+\item \textbf{Reference bands:} our own earlier design~\cite{crispn}. It contrasts bands around a reference rate, learns separate classes for each dose and compares the class bound with each field's predicted yield. It was run on 20 of the surveys because of its cost.
+\item \textbf{Oracle:} the largest tolerable cut for each of our classes, read from the truth.
+\end{itemize}
+For every policy, a recommendation is a pair of a class and a cut. It is false when the fields that received it lose more than 5\% on average.
+
+\subsection{Settings}
+$\alpha=0.10$ and $\varepsilon=0.05$ throughout. Models are LightGBM: 300 trees of 15 leaves at learning rate 0.05 for $\mu$, and 60 trees at 0.15 for the density ratio, which is clipped at 20. A class holds at least 8\% of the discovery fields. Cells with an effective sample size below 150 are refused, and the guard uses $k\in\{1,1.5,2\}$. The size of the density-ratio model was chosen by held-out log loss on one survey. The threshold of 150 and the guard were designed on 40 development surveys (seeds 1000--1039) and eight hidden-bias surveys, on which the weak spot at deep cuts first appeared. All reported results use new surveys (seeds from 5000), and no setting was changed after they were seen. One survey takes about one minute on two CPU cores.
+
+\section{Results}
+\label{sec:results}
+\subsection{Error control and nitrogen released}
+\label{sec:main}
+\begin{table*}[t]
+\centering
+\caption{Policies compared on 100 synthetic surveys of 31{,}483 fields (error budget 10\%). Means over surveys.}
+\label{tab:main}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Policy & \begin{tabular}[b]{@{}c@{}}Surveys with a\\false certificate\end{tabular} & \begin{tabular}[b]{@{}c@{}}Fields\\certified (\%)\end{tabular} & \begin{tabular}[b]{@{}c@{}}Mean\\cut (\%)\end{tabular} & \begin{tabular}[b]{@{}c@{}}N released\\(kg/ha)\end{tabular} & \begin{tabular}[b]{@{}c@{}}Mean yield\\loss (\%)\end{tabular} & \begin{tabular}[b]{@{}c@{}}Fields losing\\over 5\% (\%)\end{tabular}\\
+\midrule
+Blanket 25\% & 76 of 100 & 100.0 & 25.0 & 35.2 & 2.9 & 17.1 \\
+Yield surface, per field & 100 of 100 & 99.0 & 33.9 & 50.2 & 3.8 & 24.7 \\
+Conformal, per field & 0 of 100 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 \\
+Point estimate, our classes & 56 of 100 & 100.0 & 34.2 & 49.9 & 4.0 & 29.0 \\
+Uncorrected bound, our classes & 6 of 100 & 100.0 & 29.7 & 42.8 & 3.3 & 19.0 \\
+Union bound, our classes & 0 of 100 & 100.0 & 26.8 & 38.7 & 2.9 & 11.7 \\
+Reference bands$^{*}$ & 1 of 20 & 76.4 & 17.4 & 25.2 & 1.8 & 4.6 \\
+CRISP-N without overlap gate & 2 of 100 & 100.0 & 29.3 & 42.8 & 3.2 & 15.9 \\
+\textbf{CRISP-N} & \textbf{0} of 100 & \textbf{100.0} & \textbf{28.1} & \textbf{40.6} & \textbf{3.1} & \textbf{14.9} \\
+CRISP-N with guard, $k=2$ & 0 of 100 & 96.0 & 14.4 & 20.7 & 1.4 & 1.0 \\
+\midrule
+Oracle, our classes & 0 of 100 & 100.0 & 34.9 & 51.0 & 4.1 & 30.4 \\
+\bottomrule
+\multicolumn{7}{@{}l}{\rule{0pt}{2.6ex}\footnotesize $^{*}$First 20 surveys only. On the same surveys CRISP-N released 40.1~kg/ha with a false certificate in 0.}
+\end{tabular}
+\end{table*}
+
+Table~\ref{tab:main} gives the main comparison. CRISP-N issued a false certificate in 0 of 100 surveys (95\% upper limit 3\%), within the 10\% budget. Without the overlap gate the count was 2 (upper limit 6\%), so the two cannot be told apart on error rates alone. When the ordered test erred, it erred by little: the worst certified class lost at most 5.0\% against a tolerance of 5\%.
+
+The gate matters for the deepest cuts. Without it, 2 of the 125 certificates for cuts of 40\% or 50\% were false, against 0 of 509 for cuts up to 30\%. Few fields use such low rates, which strains (A2). In units of the estimated standard error, the spread of the estimation errors should be one. Without the gate it was 0.97--1.09 for cuts up to 30\% but 1.36 at 40\% and 2.00 at 50\%, so the bounds for the deepest cuts were too narrow. The gate refused 25\% of the cells at 40\% and 58\% at 50\%, against 2\% of the cells up to 30\%. In the cells it admitted, the spread fell to 1.19 at 40\% and 1.29 at 50\%, which is better but still above one, and 0 of 74 deep certificates were false. The gate reduces the weak spot at deep cuts. It does not remove it.
+
+Acting on estimates without a bound is not safe. With identical classes and scores, the point-estimate rule issued a false certificate in 56 surveys, and testing each cell at 10\% without correction did so in 6. A blanket 25\% cut did so in 76. The yield-surface policy did so in every survey, and the worst group it advised lost 19.1\%. That policy also makes more recommendations per survey (34 against 6), which gives it more chances to fail, but the gap remains when recommendations are counted one by one: 23\% of its recommendations were false, against 0\% for CRISP-N. A good fit to yield does not control the error of the advice derived from it.
+
+Safety has a moderate price. CRISP-N released 40.6~kg~N/ha, which is 80\% of the oracle's 51.0. The union bound was also valid but released 38.7. The reference-band design released 25.2~kg/ha where CRISP-N released 40.1 on the same 20 surveys. Its class bounds were meant to hold jointly with 90\% probability, yet in 2 of 20 surveys at least one lay below the true loss. It bounds the loss at a reference rate, whereas farmers cut from their own rate.
+
+The per-field conformal rule never certified a cut. Its margin for a single field's yield averaged 0.94~t/ha, while the tolerance is about 0.31~t/ha. Noise on one field is larger than the effect of interest, which is why certificates are issued for classes.
+
+The certificate speaks about class averages. In certified classes, 14.9\% of fields lost more than 5\% of their own yield, even though the class as a whole did not. This must be stated to anyone who uses the table.
+
+\subsection{Survey size and response shape}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_size_guard.pdf}
+\caption{(a) Nitrogen released by CRISP-N and by the oracle as the survey grows (20 surveys per size, 100 at 31{,}483). (b) Share of surveys in which the 5\% promise is broken as the guard multiplier $k$ grows (100 surveys without hidden bias, 30 for each hidden weight). The weights are those with which an unrecorded, yield-raising factor lowers the nitrogen rate. The dotted line is the 10\% budget.}
+\label{fig:size}
+\end{figure}
+
+Fig.~\ref{fig:size}(a) shows how the released nitrogen grows with the survey. With 4{,}000 fields CRISP-N released 14.9~kg/ha (30\% of the oracle), with 16{,}000 fields 35.1 (71\%). False certificates occurred in 0, 0 and 0 of 20 surveys at 4{,}000, 8{,}000 and 16{,}000 fields. Without the gate the counts were 0, 0 and 0, and the nitrogen released at 4{,}000 fields was 28.2~kg/ha. The gate therefore helps most in small surveys, where fields at the needed rates are scarce. A small survey mainly costs nitrogen savings. It does not remove the risk of a large single error: the worst certified class at 4{,}000 fields lost 4.2\%.
+
+\begin{table}[t]
+\centering
+\caption{Stress tests (30 surveys each): surveys with a false certificate and nitrogen released. The guard ($k=2$) was run only for hidden bias in the harmful direction.}
+\label{tab:stress}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{Surveys with a false certificate} & \multicolumn{2}{c}{N released (kg/ha)}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}
+Scenario & Point & CRISP-N & Guard & CRISP-N & Guard\\
+\midrule
+Quadratic plateau & 15 & 0 & -- & 39.2 & -- \\
+Linear plateau & 16 & 0 & -- & 34.8 & -- \\
+Heavy-tailed noise & 17 & 0 & -- & 40.8 & -- \\
+\midrule
+Hidden skill $+0.3$ & 0 & 0 & -- & 29.0 & -- \\
+Hidden skill $+0.6$ & 0 & 0 & -- & 20.4 & -- \\
+Hidden skill $-0.3$ & 30 & 28 & 0 & 51.1 & 29.2 \\
+Hidden skill $-0.6$ & 30 & 30 & 13 & 57.4 & 39.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The method never uses the form of the response curve. We replaced the Mitscherlich curve with a quadratic-plateau and a linear-plateau curve, two standard alternatives for nitrogen~\cite{cerrato1990}, and the Gaussian noise with a heavy-tailed $t_3$ distribution of equal variance. Over these three scenarios CRISP-N issued a false certificate in 0 of 90 surveys, and the ungated ordered test in 1 (Table~\ref{tab:stress}). The point estimate did so in about half.
+
+\subsection{Hidden confounding}
+\label{sec:hidden}
+Assumption (A1) cannot be checked from a survey. We added an unrecorded skill variable that raises yield and also shifts the nitrogen rate, with a weight of 0.3 or 0.6 in the farmer's nitrogen decision. For comparison, the strongest recorded driver, soil organic carbon, has a weight of 0.62. The direction decides the outcome (Table~\ref{tab:stress}).
+
+If skilled farmers apply \emph{more} nitrogen, its benefit looks larger than it is. CRISP-N became cautious, released less nitrogen (29.0 and 20.4~kg/ha against 50.9 and 49.7 for the oracle) and issued 0 false certificates in 30 surveys at either weight. If skilled farmers apply \emph{less}, the benefit of nitrogen is hidden, cuts look cheaper than they are, and CRISP-N issued false certificates in 28 of 30 surveys at weight $-0.3$ and in 30 at $-0.6$. More data would not help, because the bias does not shrink with sample size.
+
+Table~\ref{tab:stress} and Fig.~\ref{fig:size}(b) show what the guard buys. Without it, CRISP-N broke its promise in 28 of 30 surveys at weight $-0.3$ and in 30 at $-0.6$. With $k=1$ the counts fell to 8 and 26, with $k=1.5$ to 1 and 21, and with $k=2$ to 0 and 13. The price is paid in every survey, including those without hidden bias: the nitrogen released fell from 40.6 to 28.1, 23.8 and 20.7~kg/ha for $k=1$, $1.5$ and $2$. At weight $-0.3$ the guard with $k=2$ removed the failures. At weight $-0.6$, hidden bias is as strong as the strongest recorded driver, and the guard still left 13 of 30 surveys with a false certificate. It helps only when the hidden factor is not much stronger than what was recorded.
+
+A simpler guard promises 5\% but tests at a stricter tolerance. Testing at 2\% gave a broken promise in 1 of 30 surveys at weight $-0.3$ and in 20 of 30 at $-0.6$, and released 18.0~kg/ha without hidden bias. Testing at 3\% released 27.9~kg/ha but broke the promise in 8 of 30 surveys at $-0.3$. The two guards protect about equally for what they cost, with the benchmark guard slightly ahead; with 30 surveys per scenario we cannot tell them apart reliably.
+
+\subsection{Transfer to an unseen region}
+\begin{table}[t]
+\centering
+\caption{Certificates for a region left out of training (30 transfers: 5 surveys, six regions each).}
+\label{tab:transfer}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Strategy & \begin{tabular}[b]{@{}c@{}}False\\certificate in\end{tabular} & \begin{tabular}[b]{@{}c@{}}Fields\\certified (\%)\end{tabular} & \begin{tabular}[b]{@{}c@{}}N released\\(kg/ha)\end{tabular}\\
+\midrule
+Source certificates as they are & 16 of 30 & 100.0 & 41.4 \\
+Reweighting and refusal & 8 of 30 & 73.1 & 24.1 \\
+Local sample of 2{,}000 fields & 1 of 30 & 100.0 & 35.6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We trained on five regions and certified the sixth in three ways (Table~\ref{tab:transfer}). Applying the source certificates directly failed in 16 of 30 transfers. We then reweighted the calibration fields to resemble the new region, following~\cite{tibshirani2019}, and refused regions that a classifier separates from the source with an AUC above 0.95. This rule refused 6 transfers, and 8 of the remaining 24 still contained a false certificate. The reason is structural. The regions differ in how yield \emph{responds} to nitrogen, and covariates alone do not reveal that.
+
+What worked was local data. With 2{,}000 labelled fields from the new region we computed the scores on those fields only and tested the region as one class. This failed in 1 of 30 transfers and released 35.6~kg/ha. We therefore recommend issuing no certificate in a region without a local calibration sample.
+
+\section{Discussion and Limitations}
+\textbf{Synthetic evidence.} The error rates describe the method under known response curves. They do not show that any certificate is right for a real farm. The survey behind~\cite{coggins2025} is public~\cite{cogginsdata}, and our code includes a script that applies the method to it, but a survey contains no counterfactual yields against which certificates could be checked. Field trials of certified cuts are the necessary next step.
+
+\textbf{The tolerance is agronomic, not economic.} A 5\% loss can cost a farmer more than the saved nitrogen is worth. With illustrative prices of INR~28 per kg of nitrogen and INR~23{,}000 per tonne of paddy, the nitrogen released in Table~\ref{tab:main} is worth about INR~1{,}140/ha and the mean yield loss about INR~4{,}340/ha. The benefits of lower use are largely public, through smaller subsidies and less pollution. With the guard ($k=2$) the figures become about INR~580 and INR~1{,}960/ha. Advice aimed at farmers' income needs a stricter tolerance or a payment. Tightening the test to 2\% released 18.0~kg/ha and to 1\% 6.6, with no false certificate in 100 surveys at either level.
+
+\textbf{Remaining assumptions.} The bounds are asymptotic and rely on (A1)--(A3). The overlap gate removes the weak spot at deep cuts that we saw in development, but it does so by refusing, and a different survey design could expose another one. The guard of Section~\ref{sec:guard} requires a judgement about how large hidden bias could be, and no data set supplies that number. Classes come from a single random split, so another split can give different, equally valid classes.
+
+\section{Conclusion}
+CRISP-N turns a farm survey into a short table of nitrogen cuts and controls the probability that anything in the table is wrong. On 100 new synthetic surveys it kept that probability within its budget and released 80\% of the nitrogen an oracle could, while a blanket cut, recommendations read from point estimates and recommendations from yield predictions were wrong somewhere in most surveys. Two limits remain. Hidden confounding that masks the benefit of nitrogen breaks the guarantee, and a guard calibrated on recorded drivers protects only against moderate amounts of it and halves the nitrogen released. Certificates also do not transfer to a region without a local sample. Both limits should be stated with any certificate that is issued.
+
+\begin{thebibliography}{00}
+\bibitem{coggins2025} S. Coggins \emph{et al.}, ``Data-driven strategies to improve nitrogen use efficiency of rice farming in South Asia,'' \emph{Nature Sustainability}, vol. 8, no. 1, pp. 22--33, 2025.
+\bibitem{nayak2024} H. S. Nayak \emph{et al.}, ``Context-dependent agricultural intensification pathways to increase rice production in India,'' \emph{Nature Communications}, vol. 15, art. 8403, 2024.
+\bibitem{iatrou2026} M. Iatrou, S. Mourelatos, and C. Karydas, ``Comparing XGBoost and double machine learning for predicting the nitrogen requirement of rice,'' \emph{Remote Sensing}, vol. 18, no. 3, art. 420, 2026.
+\bibitem{chernozhukov2018} V. Chernozhukov \emph{et al.}, ``Double/debiased machine learning for treatment and structural parameters,'' \emph{The Econometrics Journal}, vol. 21, no. 1, pp. C1--C68, 2018.
+\bibitem{kennedy2023} E. H. Kennedy, ``Towards optimal doubly robust estimation of heterogeneous causal effects,'' \emph{Electronic Journal of Statistics}, vol. 17, no. 2, pp. 3008--3049, 2023.
+\bibitem{haneuse2013} S. Haneuse and A. Rotnitzky, ``Estimation of the effect of interventions that modify the received treatment,'' \emph{Statistics in Medicine}, vol. 32, no. 30, pp. 5260--5277, 2013.
+\bibitem{diaz2023} I. D\'iaz, N. Williams, K. L. Hoffman, and E. J. Schenck, ``Nonparametric causal effects based on longitudinal modified treatment policies,'' \emph{Journal of the American Statistical Association}, vol. 118, no. 542, pp. 846--857, 2023.
+\bibitem{athey2021} S. Athey and S. Wager, ``Policy learning with observational data,'' \emph{Econometrica}, vol. 89, no. 1, pp. 133--161, 2021.
+\bibitem{khan2026} A. Khan \emph{et al.}, ``Smart sensing-enabled risk-aware nitrogen prescriptions via conformal profit bounds for precision agriculture,'' \emph{Frontiers in Plant Science}, vol. 17, art. 1821003, 2026.
+\bibitem{romano2019} Y. Romano, E. Patterson, and E. J. Cand\`es, ``Conformalized quantile regression,'' in \emph{Advances in Neural Information Processing Systems}, vol. 32, 2019.
+\bibitem{lei2021} L. Lei and E. J. Cand\`es, ``Conformal inference of counterfactuals and individual treatment effects,'' \emph{Journal of the Royal Statistical Society: Series B}, vol. 83, no. 5, pp. 911--938, 2021.
+\bibitem{alaa2023} A. Alaa, Z. Ahmad, and M. van der Laan, ``Conformal meta-learners for predictive inference of individual treatment effects,'' in \emph{Advances in Neural Information Processing Systems}, vol. 36, 2023.
+\bibitem{tibshirani2019} R. J. Tibshirani, R. F. Barber, E. J. Cand\`es, and A. Ramdas, ``Conformal prediction under covariate shift,'' in \emph{Advances in Neural Information Processing Systems}, vol. 32, 2019.
+\bibitem{barber2021} R. F. Barber, E. J. Cand\`es, A. Ramdas, and R. J. Tibshirani, ``The limits of distribution-free conditional predictive inference,'' \emph{Information and Inference}, vol. 10, no. 2, pp. 455--482, 2021.
+\bibitem{islam2026} S. M. M. Islam \emph{et al.}, ``Can nano-urea partially replace conventional urea in rice cultivation? A systematic review and meta-analysis of yield dose--response and nitrogen use efficiency,'' \emph{Advances in Agriculture}, vol. 2026, art. 2760608, 2026.
+\bibitem{marcus1976} R. Marcus, E. Peritz, and K. R. Gabriel, ``On closed testing procedures with special reference to ordered analysis of variance,'' \emph{Biometrika}, vol. 63, no. 3, pp. 655--660, 1976.
+\bibitem{cinelli2020} C. Cinelli and C. Hazlett, ``Making sense of sensitivity: Extending omitted variable bias,'' \emph{Journal of the Royal Statistical Society: Series B}, vol. 82, no. 1, pp. 39--67, 2020.
+\bibitem{crispn} Anonymous, ``An earlier certification design,'' omitted for review.
+\bibitem{cerrato1990} M. E. Cerrato and A. M. Blackmer, ``Comparison of models for describing corn yield response to nitrogen fertilizer,'' \emph{Agronomy Journal}, vol. 82, no. 1, pp. 138--143, 1990.
+\bibitem{cogginsdata} S. Coggins \emph{et al.}, ``Farmer field survey dataset underpinning `Data-driven strategies to improve nitrogen use efficiency of rice farming in South Asia','' CIMMYT Research Data and Software Repository Network, V3, 2024. [Online]. Available: \url{https://hdl.handle.net/11529/10549105}
+\end{thebibliography}
+
+\end{document}
