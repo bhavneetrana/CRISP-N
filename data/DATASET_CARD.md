@@ -55,7 +55,7 @@ maize, dry-season rice or outside South Asia without recalibration.
   and no coordinate is written to any artifact or served by the API.
 - A certificate is a statement about a **class** of fields at a stated
   confidence level. It is not a guarantee about an individual harvest, and
-  `docs/METHODOLOGY.md` explains why the individual version is out of reach at
+  `docs/v1/METHODOLOGY.md` explains why the individual version is out of reach at
   survey-scale noise.
 - Urea is subsidised in India, so the monetary figures in `policy_value.csv`
   are a scenario with explicit price parameters, not a finding.

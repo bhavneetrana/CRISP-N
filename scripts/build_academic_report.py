@@ -27,7 +27,7 @@ from reportlab.platypus import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "docs" / "CRISP-N_Project_Report_Academic.pdf"
+OUT = ROOT / "docs" / "v1" / "CRISP-N_Project_Report_Academic.pdf"
 
 INK = colors.HexColor("#111111")
 GREY = colors.HexColor("#555555")

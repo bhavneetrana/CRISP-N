@@ -32,7 +32,7 @@ from reportlab.platypus import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "docs" / "CRISP-N_Accuracy_Comparison.pdf"
+OUT = ROOT / "docs" / "v1" / "CRISP-N_Accuracy_Comparison.pdf"
 
 INK = colors.HexColor("#17211c")
 INK2 = colors.HexColor("#4e6056")

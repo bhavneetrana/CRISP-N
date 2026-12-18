@@ -2,169 +2,136 @@
 
 **Certified maximum safe reduction of granular urea in rice.**
 
-Existing work tells a farmer *what nitrogen rate to apply*. CRISP-N answers a
-different question, with a guarantee attached:
+Most work tells a farmer *what nitrogen rate to apply*. CRISP-N answers a
+different question, with an error budget attached:
 
-> How much granular urea can this class of fields give up before the yield loss
-> might exceed 5% — and how confident can we be in that number?
+> How much granular urea can a class of fields give up before the average yield
+> loss exceeds 5%?
 
-The output is a **certificate**, or an explicit refusal to answer.
+The output is a **certificate** for each class of fields, or an explicit refusal.
 
-**→ [Try it in your browser](https://claude.ai/artifact/JYXGn9RkMJUEb8HNLrW3UK)** — the
-real certifier, running client-side. No install, no data download.
+- Paper: [`paper/CRISP-N_Paper.pdf`](paper/CRISP-N_Paper.pdf) (source in `paper/`)
+- Method in one page: [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md)
+- All numbers: [`docs/RESULTS.md`](docs/RESULTS.md)
 
-It opens in a **guided view**: a five-step walk through one field, in plain English,
-with a farmer called Kisan who walks the track and whose face carries the four
-outcomes — a deep cut, a small cut, no cut, and *I am not sure*. Every detailed
-panel is one click away under **Show the science**.
+## How it works
 
----
-
-**Run it yourself, no setup:** [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bhavneetrana/CRISP-N/blob/main/notebooks/CRISP_N_Colab.ipynb)
-`notebooks/CRISP_N_Colab_Short.ipynb` (three cells, ~4 min) clones this repo, fits the models from scratch and
-prints every accuracy number in the report. About 6–12 minutes on a free CPU runtime.
-
-**Accuracy vs the literature:**
-[docs/CRISP-N_Accuracy_Comparison.pdf](docs/CRISP-N_Accuracy_Comparison.pdf) — what the
-source papers actually report, and why a single accuracy table would mislead.
-
-**Full write-up:** [docs/CRISP-N_Project_Report.pdf](docs/CRISP-N_Project_Report.pdf) —
-prior research, contributions, concepts, technologies, results and limitations in one
-document, regenerated from the committed results by `scripts/build_report.py`.
+1. Split a survey into a discovery part (40%) and a calibration part (60%).
+2. Discovery: a depth-3 tree groups fields by predicted relative yield loss.
+3. Calibration: for each class and each cut (10% to 50%), a doubly robust score
+   gives a one-sided bound on the loss. Cuts are tested in increasing order and
+   testing stops at the first failure.
+4. Overlap gate: a cell is refused when too few fields support it (effective
+   sample size below 150). It uses no yields.
+5. Optional guard: the bound is widened by k times the shift seen when a recorded
+   driver of the nitrogen rate is hidden. We recommend k = 2.
 
 ## Results
 
-One run, 31,483 fields, tolerance 5%, 90% confidence simultaneous across 30 tests.
-Full tables in **[docs/RESULTS.md](docs/RESULTS.md)**.
+100 new simulated surveys of 31,483 fields each, error budget 10%, seeds not used
+in any design choice.
 
-| | |
-|---|---|
-| Fields certified | **81.7%**, mean cut 16.1%, releasing **23.5 kg N/ha** |
-| Class coverage | **100%** against a 90% target |
-| False certification | **8.3%** class level, against a 10% budget |
-| Individual vs class bound width | **8.7–18.2×** |
-| vs a blanket 25% cut | keeps **67%** of the saving, cuts farmers harmed from **26.6% → 8.9%** |
+<!-- results:start -->
+**Main study: 100 new surveys of 31,483 fields** (error budget 10%)
 
-For comparison, Coggins et al. (2025, *Nature Sustainability*) estimated ~18 kg N/ha
-of headroom with no confidence statement.
+| Policy | Surveys with a false certificate | N released (kg/ha) | Mean yield loss (%) | Fields losing >5% (%) |
+| --- | --- | --- | --- | --- |
+| Blanket 25% cut | 76 of 100 | 35.2 | 2.9 | 17.1 |
+| Yield surface, per field | 100 of 100 | 50.2 | 3.8 | 24.7 |
+| Conformal, per field | 0 of 100 | 0.0 | 0.0 | 0.0 |
+| Point estimate, our classes | 56 of 100 | 49.9 | 4.0 | 29.0 |
+| Uncorrected bound, our classes | 6 of 100 | 42.8 | 3.3 | 19.0 |
+| Union bound, our classes | 0 of 100 | 38.7 | 2.9 | 11.7 |
+| CRISP-N without overlap gate | 2 of 100 | 42.8 | 3.2 | 15.9 |
+| **CRISP-N** | 0 of 100 | 40.6 | 3.1 | 14.9 |
+| CRISP-N with guard, k = 2 | 0 of 100 | 20.7 | 1.4 | 1.0 |
+| Oracle, our classes | 0 of 100 | 51.0 | 4.1 | 30.4 |
 
-## What is new
+**Stress tests** (surveys with a false certificate; N in kg/ha)
 
-Five things, set out with citations in **[docs/INNOVATION.md](docs/INNOVATION.md)**:
+| Scenario | Surveys | Point | CRISP-N | Guard k = 2 | N CRISP-N | N guard |
+| --- | --- | --- | --- | --- | --- | --- |
+| Quadratic plateau | 30 | 15 | 0 | - | 39.2 | - |
+| Linear plateau | 30 | 16 | 0 | - | 34.8 | - |
+| Heavy-tailed noise | 30 | 17 | 0 | - | 40.8 | - |
+| Hidden skill +0.3 | 30 | 0 | 0 | - | 29.0 | - |
+| Hidden skill +0.6 | 30 | 0 | 0 | - | 20.4 | - |
+| Hidden skill -0.3 | 30 | 30 | 28 | 0 | 51.1 | 29.2 |
+| Hidden skill -0.6 | 30 | 30 | 30 | 13 | 57.4 | 39.2 |
 
-1. **A certified dose frontier**, not a recommended rate.
-2. **Simultaneous validity** across the whole dose × class table, so reading it and
-   picking the deepest certified row does not invalidate the guarantee.
-3. **A measured impossibility result** — per-field certification is ruled out by
-   outcome noise, not by model capacity. The 8.7–18.2× ratio quantifies it.
-4. **Transfer that knows when it is not identified** — naive cross-region transfer
-   fails *silently* at 25–42% false certification; an overlap gate detects it and abstains.
-5. **Nano urea as a bounded scenario, never an estimate** — the surveys predate the product.
+**Hidden-bias guard** (surveys with a false certificate / N released)
 
-One finding reported against expectation: under unconfoundedness the predictive
-baseline is **not** biased, so the contribution is the *valid bound*, not a better
-point estimate.
+| Guard k | No hidden bias | Hidden skill -0.3 | Hidden skill -0.6 |
+| --- | --- | --- | --- |
+| 0 (none) | 0 of 100 / 40.6 | 28 of 30 / 51.1 | 30 of 30 / 57.4 |
+| 1 | 0 of 100 / 28.1 | 8 of 30 / 40.6 | 26 of 30 / 49.5 |
+| 1.5 | 0 of 100 / 23.8 | 1 of 30 / 34.8 | 21 of 30 / 43.5 |
+| 2 | 0 of 100 / 20.7 | 0 of 30 / 29.2 | 13 of 30 / 39.2 |
+
+**Survey size**
+
+| Fields | Surveys | CRISP-N: false / N released | Without gate: false / N | Oracle N |
+| --- | --- | --- | --- | --- |
+| 4,000 | 20 | 0 / 14.9 | 0 / 28.2 | 49.1 |
+| 8,000 | 20 | 0 / 28.2 | 0 / 35.0 | 49.2 |
+| 16,000 | 20 | 0 / 35.1 | 0 / 38.8 | 49.7 |
+
+**Transfer to an unseen region**
+
+| Strategy | Transfers | With a false certificate | Fields certified (%) | N released (kg/ha) |
+| --- | --- | --- | --- | --- |
+| Source certificates as they are | 30 | 16 | 100.0 | 41.4 |
+| Reweighting and refusal (AUC gate 0.95) | 30 | 8 | 73.1 | 24.1 |
+| Local sample of 2,000 fields | 30 | 1 | 100.0 | 35.6 |
+<!-- results:end -->
+
+What the tests show, and what they do not:
+
+- The ordered test with the gate made no false certificate in 100 surveys.
+- A hidden driver that makes the nitrogen rate *lower* where fields respond more
+  breaks the guarantee. The guard helps for moderate bias, not for strong bias.
+- Certificates do not transfer to a new region without a local sample.
+- The benchmark is fully synthetic. No error rate can be measured on real data;
+  on the real survey the output is a recommendation.
 
 ## Quick start
 
 ```bash
-git clone https://github.com/bhavneetrana/CRISP-N.git
-cd CRISP-N
+git clone https://github.com/bhavneetrana/crisp-n.git
+cd crisp-n
 pip install -e ".[dev]"
 
-python scripts/run_pipeline.py --quick     # ~30s, generates its own benchmark data
-python scripts/run_pipeline.py             # full run, ~13 min
+pytest -m "not slow"                                        # tests
+python scripts/run_replicates.py main --reps 5              # small evaluation
+python scripts/summarize_replicates.py                      # tables
+python scripts/certify_real_survey.py path/to/survey.csv    # real survey
 ```
 
-Serve the API and web UI locally:
+The real survey (CIMMYT, `NUE_survey_dataset.csv`) is licensed by its publisher.
+Accept its licence yourself and put the file in `data/raw/`. That folder is
+git-ignored, and no survey data is stored in this repository.
 
-```bash
-python scripts/train.py --out artifacts/crispn_model.joblib
-uvicorn api.main:app --reload               # http://localhost:8000
-```
-
-Or with Docker: `docker build -t crispn . && docker run -p 8000:8000 crispn`
-
-**On the real CIMMYT survey:** drop the CSV into `data/raw/` and add `--data real`.
-Columns resolve by alias — no renaming. See **[data/README.md](data/README.md)**.
-
-Once the CSV is in place, the empirical validation that an observational survey
-*can* support — certification rate, learned classes, agronomic plausibility and
-covariate-shift gate behaviour, but **not** coverage or false certification,
-which need counterfactuals — is produced by:
-
-```bash
-python scripts/evaluate_real_survey.py            # writes results/real/
-python scripts/build_table8_latex.py --strict     # LaTeX tables from that run
-```
-
-The first refuses to run on generated data unless `--allow-synthetic` is passed,
-and stamps the source on every row when it does.
-
-> At small sample sizes nothing is certified. That is correct behaviour, not a bug:
-> the bounds are honestly too wide, so the method abstains. Certificates start
-> appearing around 30k fields.
+Rebuild the paper: `python paper/build.py`, then compile `paper/CRISP-N_Paper.tex`.
 
 ## Repository map
 
-| Path | What it holds |
+| Path | Content |
 |---|---|
-| `src/crispn/` | the library — data, causal learners, conformal, **certify/** (the contribution), nano, evaluation |
-| `scripts/` | `run_pipeline.py`, `train.py`, `make_figures.py`, `export_web_model.py`, `verify_web_model.py` |
-| `api/` | FastAPI service |
-| `web/` | React + TypeScript + Tailwind front end (Vite) |
-| `data/` | dataset provenance, card and schema — **no survey data committed** |
-| `results/` | a committed reference run: CSVs, `report.json`, decision rules, 7 figures |
-| `docs/` | method, novelty, results, paper outline, deployment, and a 15-page project report PDF |
-| `tests/` | 76 tests, 89% coverage |
+| `src/crispn/certify/` | the certifier (`shift_certifier.py`) and the earlier certifier |
+| `src/crispn/data/` | survey loader and the synthetic benchmark (`stress.py`) |
+| `scripts/` | replicate runs, summary tables, real-survey certification |
+| `results/replicates/` | one JSON record per simulated survey |
+| `paper/` | paper template, builder and figures |
+| `docs/` | method and results; `docs/v1/` holds the superseded first version |
+| `tests/` | unit tests |
+| `api/`, `web/` | demo service and page (they run the first version, see below) |
 
-## How it works
+## The web demo
 
-```
-survey / benchmark
-   ├─ dose contrast        two-sided N bands inside region × variety strata
-   ├─ cross-fit nuisances  5-fold μ₀, μ₁, e  →  AIPW pseudo-outcome
-   ├─ CATE learner         DragonNet (default) | causal forest | DR | X/T/S
-   ├─ class discovery      depth-3 tree distilled from the CATE, on the FIT split
-   ├─ class bounds         one-sided DR bound on the CALIBRATION split, at α/(doses × classes)
-   ├─ monotone + prefix    running max across doses  →  CMSR frontier
-   └─ nano layer           bounded sensitivity from trial meta-analysis
-```
-
-Derivation and every assumption: **[docs/METHODOLOGY.md](docs/METHODOLOGY.md)**.
-
-## Front end
-
-```bash
-cd web
-npm install
-npm run build        # → web/dist, deployable as static files
-npm run dev          # local dev server
-```
-
-React 19 + TypeScript + Tailwind v4 on Vite. Two views share one certifier: a guided
-cartoon walkthrough for a general reader, and the full panel view for analysis. The
-certifier runs **in the browser** —
-`scripts/export_web_model.py` ships the real LightGBM yield model and the real
-doubly-robust class bounds, and `scripts/verify_web_model.py` proves parity with
-Python (600 fields, zero CMSR mismatches, yield agreeing to 1.5e-9 t/ha).
-
-## Limitations
-
-1. **Unconfoundedness** given recorded covariates is load-bearing and not verifiable
-   from the data. Stress-tested in `results/confounding_sweep.csv`, not assumed away.
-2. **Observational** — farmers chose their own rates; this is not a trial.
-3. **Nano urea is never estimated.**
-4. **Positivity thins at deep cuts** — the method abstains rather than extrapolating.
-5. **Class guarantees, not field guarantees** — 11.2% of certified *fields* still
-   exceed tolerance, against 8.3% of certified classes.
-6. **One crop, one region, monsoon season.**
-7. **Monetary figures are scenarios** — urea is subsidised; prices are parameters.
-8. **Withholding measurements can buy a bigger cut.** Blanking the soil fields
-   raises the mean certified cut from 15.9% to 18.3%, because an unmeasured field
-   joins a broader, less responsive class. The bound still holds for the class it
-   was issued to — but that is the wrong class for the field. A perverse incentive,
-   documented rather than papered over: see [docs/RESULTS.md §9](docs/RESULTS.md).
+The demo in `api/` and `web/` runs the **first** certifier. That design is
+superseded: its test level was not ordered, it had no overlap gate and no guard,
+and its earlier coverage figure was wrong. It is kept as a demonstration only.
+Its evidence page says so.
 
 CRISP-N is a research prototype, not an agronomic advisory service.
 
@@ -172,15 +139,12 @@ CRISP-N is a research prototype, not an agronomic advisory service.
 
 ```bibtex
 @software{crispn2026,
-  title  = {CRISP-N: Conformal and Doubly-Robust Certification of
-            Nitrogen Reduction in Rice},
-  author = {Mikee},
+  title  = {CRISP-N: Certified Maximum Safe Reduction of Granular Urea in Rice},
+  author = {Rana, Bhavneet and Kumar, Abhinav},
   year   = {2026},
-  url    = {https://github.com/bhavneetrana/CRISP-N}
+  url    = {https://github.com/bhavneetrana/crisp-n}
 }
 ```
-
-Cite the underlying data separately — see [data/README.md](data/README.md).
 
 ## Licence
 

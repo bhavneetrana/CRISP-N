@@ -30,7 +30,7 @@ from reportlab.platypus import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "docs" / "CRISP-N_IEEE_Paper.pdf"
+OUT = ROOT / "docs" / "v1" / "CRISP-N_IEEE_Paper.pdf"
 RES = ROOT / "results"
 
 INK = colors.black

@@ -1,0 +1,199 @@
+{
+ "seed": 5000,
+ "nodes": [
+  {
+   "id": 0,
+   "left": 1,
+   "right": 4,
+   "feat": "soil_oc",
+   "thr": 0.6403599381446838
+  },
+  {
+   "id": 1,
+   "left": 2,
+   "right": 3,
+   "feat": "region=Western-IGP",
+   "thr": 0.5
+  },
+  {
+   "id": 2,
+   "left": -1,
+   "right": -1,
+   "feat": null,
+   "thr": -2.0
+  },
+  {
+   "id": 3,
+   "left": -1,
+   "right": -1,
+   "feat": null,
+   "thr": -2.0
+  },
+  {
+   "id": 4,
+   "left": 5,
+   "right": 8,
+   "feat": "soil_oc",
+   "thr": 0.938143402338028
+  },
+  {
+   "id": 5,
+   "left": 6,
+   "right": 7,
+   "feat": "rainfall_mm",
+   "thr": 1076.1991577148438
+  },
+  {
+   "id": 6,
+   "left": -1,
+   "right": -1,
+   "feat": null,
+   "thr": -2.0
+  },
+  {
+   "id": 7,
+   "left": -1,
+   "right": -1,
+   "feat": null,
+   "thr": -2.0
+  },
+  {
+   "id": 8,
+   "left": 9,
+   "right": 10,
+   "feat": "region=Bangladesh-Delta",
+   "thr": 0.5
+  },
+  {
+   "id": 9,
+   "left": -1,
+   "right": -1,
+   "feat": null,
+   "thr": -2.0
+  },
+  {
+   "id": 10,
+   "left": -1,
+   "right": -1,
+   "feat": null,
+   "thr": -2.0
+  }
+ ],
+ "leaves": {
+  "2": {
+   "share": 0.13416666666666666,
+   "cut": 0.2,
+   "cut_guard2": 0.1,
+   "true": 0.03273329146032803,
+   "true_guard2": 0.015028574706531348,
+   "bound": 0.04051300515048751,
+   "bound_guard2": 0.01830689252972558,
+   "meanN": 107.05090186130234,
+   "drivers": [
+    "region",
+    "soil_oc",
+    "soil_cec"
+   ]
+  },
+  "3": {
+   "share": 0.1191,
+   "cut": 0.1,
+   "cut_guard2": 0.1,
+   "true": 0.020150370421939602,
+   "true_guard2": 0.020150370421939602,
+   "bound": 0.02277438103914617,
+   "bound_guard2": 0.02277438103914617,
+   "meanN": 111.55687131269572,
+   "drivers": [
+    "region",
+    "soil_oc",
+    "soil_cec"
+   ]
+  },
+  "6": {
+   "share": 0.0847,
+   "cut": 0.3,
+   "cut_guard2": 0.2,
+   "true": 0.033991337794618506,
+   "true_guard2": 0.020310429289318064,
+   "bound": 0.04170415018149572,
+   "bound_guard2": 0.026969526222669567,
+   "meanN": 112.65432547063708,
+   "drivers": [
+    "region",
+    "soil_oc",
+    "soil_cec"
+   ]
+  },
+  "7": {
+   "share": 0.27368333333333333,
+   "cut": 0.25,
+   "cut_guard2": 0.0,
+   "true": 0.03138745637539852,
+   "true_guard2": 0.0,
+   "bound": 0.04153779782492702,
+   "bound_guard2": 0.0,
+   "meanN": 127.32814060716873,
+   "drivers": [
+    "region",
+    "soil_oc",
+    "soil_cec"
+   ]
+  },
+  "9": {
+   "share": 0.2994,
+   "cut": 0.4,
+   "cut_guard2": 0.1,
+   "true": 0.03282304135600903,
+   "true_guard2": 0.005348074917093659,
+   "bound": 0.04041026238862156,
+   "bound_guard2": 0.007827417761194888,
+   "meanN": 147.571505351726,
+   "drivers": [
+    "region",
+    "soil_oc",
+    "soil_cec"
+   ]
+  },
+  "10": {
+   "share": 0.08895,
+   "cut": 0.3,
+   "cut_guard2": 0.1,
+   "true": 0.029433412906845566,
+   "true_guard2": 0.007948293036634893,
+   "bound": 0.03886787700898106,
+   "bound_guard2": 0.010824029690228602,
+   "meanN": 118.70331248824294,
+   "drivers": [
+    "region",
+    "soil_oc",
+    "soil_cec"
+   ]
+  }
+ },
+ "col_names": [
+  "n_splits",
+  "p_rate_kg_ha",
+  "k_rate_kg_ha",
+  "zn_applied",
+  "irrigation_count",
+  "transplanting_doy",
+  "rainfall_mm",
+  "soil_ph",
+  "soil_oc",
+  "soil_sand",
+  "soil_clay",
+  "soil_cec",
+  "soil_n",
+  "field_size_ha",
+  "region=Bangladesh-Delta",
+  "region=Central-India",
+  "region=Eastern-IGP",
+  "region=Nepal-Terai",
+  "region=Southern-India",
+  "region=Western-IGP",
+  "variety_type=hybrid",
+  "variety_type=improved",
+  "variety_type=local"
+ ]
+}
