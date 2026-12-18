@@ -2,7 +2,7 @@
 
     python scripts/build_report.py
 
-Writes docs/CRISP-N_Project_Report.pdf. Every figure is read from results/,
+Writes docs/v1/CRISP-N_Project_Report.pdf. Every figure is read from results/,
 so the report cannot drift from the committed reference run: regenerate the
 results and the report follows.
 """
@@ -28,7 +28,7 @@ from reportlab.platypus import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "docs" / "CRISP-N_Project_Report.pdf"
+OUT = ROOT / "docs" / "v1" / "CRISP-N_Project_Report.pdf"
 
 INK = colors.HexColor("#17211c")
 INK2 = colors.HexColor("#4e6056")

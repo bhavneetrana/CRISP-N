@@ -101,6 +101,8 @@ class CMSRResult:
     individual_upper: np.ndarray  # (n, n_doses) conformal ITE bounds, for contrast
     tolerance: float
     alpha: float
+    leaves: np.ndarray | None = None     # (n, n_doses) class id of EACH dose
+    raw_upper: np.ndarray | None = None  # (n, n_doses) bounds before monotone step
 
     def summary(self) -> pd.DataFrame:
         rows = []
@@ -296,6 +298,7 @@ class CMSRCertifier:
         indiv = np.full((n, len(doses)), np.inf)
         tau_hat = np.full((n, len(doses)), np.nan)
         leaf = np.zeros(n, dtype=int)
+        leaves = np.zeros((n, len(doses)), dtype=int)
 
         y_base = np.clip(
             self.yield_model_.predict(self.yield_design_.transform(df)), 0.3, None)
@@ -304,8 +307,9 @@ class CMSRCertifier:
         for j, dose in enumerate(doses):
             m = self.models_[dose]
             tau_hat[:, j] = m.learner.predict_cate(X)
+            leaves[:, j] = m.subgroups.assign(X)
             if j == 0:
-                leaf = m.subgroups.assign(X)
+                leaf = leaves[:, 0]
 
             if weighted and m.calib_X is not None:
                 # Shift weighting applies to the CLASS bound, which is what
@@ -333,6 +337,7 @@ class CMSRCertifier:
                 else:
                     indiv[:, j] = m.conformal.upper(X, tau_hat[:, j])
 
+        raw_upper = upper.copy()
         upper = np.maximum.accumulate(upper, axis=1)
         indiv = np.maximum.accumulate(indiv, axis=1)
 
@@ -356,6 +361,7 @@ class CMSRCertifier:
             y_base=y_base, abstain=abstain, leaf=leaf,
             individual_upper=indiv,
             tolerance=self.cert.tolerance, alpha=self.cert.alpha,
+            leaves=leaves, raw_upper=raw_upper,
         )
 
     def diagnostics_frame(self) -> pd.DataFrame:

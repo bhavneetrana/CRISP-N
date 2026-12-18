@@ -31,17 +31,25 @@ from ..data.synthetic import true_loss, true_relative_loss
 
 def group_coverage(result: CMSRResult, df: pd.DataFrame,
                    baseline: str = "own") -> pd.DataFrame:
-    """Per-dose coverage of the class-mean bound."""
+    """Per-dose coverage of the class-mean bound.
+
+    Every dose has its own class tree, so the bound for dose j is scored on the
+    classes of dose j. Until December 2026 this function reused the classes of
+    the shallowest dose for all doses and took the largest bound inside them,
+    which reported a coverage of 1.000 where the correct figure was 29 of 30.
+    """
     rows = []
     for j, dose in enumerate(result.doses):
         truth = true_loss(df, dose, baseline=baseline)
+        leaf = result.leaf if result.leaves is None else result.leaves[:, j]
+        bound = result.upper if result.raw_upper is None else result.raw_upper
         ok, total = 0, 0
-        for lf in np.unique(result.leaf):
-            m = result.leaf == lf
-            if m.sum() < 2 or not np.isfinite(result.upper[m, j]).all():
+        for lf in np.unique(leaf):
+            m = leaf == lf
+            if m.sum() < 2 or not np.isfinite(bound[m, j]).all():
                 continue
             total += 1
-            ok += int(truth[m].mean() <= result.upper[m, j].max())
+            ok += int(truth[m].mean() <= bound[m, j].max())
         rows.append({
             "dose": dose,
             "classes": total,

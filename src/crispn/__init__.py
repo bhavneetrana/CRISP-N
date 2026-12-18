@@ -1,8 +1,9 @@
 """CRISP-N — Certified Maximum Safe Reduction of granular urea in rice.
 
 Certifies, for a class of rice fields, the largest fraction of granular urea
-that can be withdrawn while a simultaneously valid upper bound on the resulting
-yield loss stays inside an agronomic tolerance — or abstains.
+that can be withdrawn while an upper bound on the resulting yield loss stays
+inside an agronomic tolerance — or abstains. The current certifier is in
+``crispn.certify.shift_certifier``; ``cmsr`` is the first version.
 
     from crispn.data.loader import load
     from crispn.certify.cmsr import CMSRCertifier
@@ -13,8 +14,8 @@ yield loss stays inside an agronomic tolerance — or abstains.
     out  = cert.certify(res.frame)
     print(out.frontier_distribution())
 
-See docs/METHODOLOGY.md for the derivation and docs/RESULTS.md for measured
-coverage. A certificate is a statement about a class of fields at a stated
+See docs/METHODOLOGY.md for the method and docs/RESULTS.md for measured
+error rates. A certificate is a statement about a class of fields at a stated
 confidence level, not a guarantee about any single harvest.
 """
 from __future__ import annotations
