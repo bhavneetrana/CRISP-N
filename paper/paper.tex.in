@@ -16,11 +16,11 @@
 % If the venue reviews double-blind, remove names, affiliations, the
 % acknowledgment and the GitHub link before submitting.
 \author{\IEEEauthorblockN{Bhavneet Rana}
-\IEEEauthorblockA{School of Computing Science and Engineering\\
+\IEEEauthorblockA{School of Artificial Intelligence\\
 Galgotias University, Greater Noida, India}
 \and
 \IEEEauthorblockN{Abhinav Kumar}
-\IEEEauthorblockA{School of Computing Science and Engineering\\
+\IEEEauthorblockA{School of Artificial Intelligence\\
 Galgotias University, Greater Noida, India}}
 
 \maketitle
@@ -209,7 +209,7 @@ The certificate speaks about class averages. In certified classes, <<seq.harm>>\
 \label{fig:size}
 \end{figure}
 
-Fig.~\ref{fig:size}(a) shows how the released nitrogen grows with the survey. With 4{,}000 fields CRISP-N released <<size4000.N>>~kg/ha (<<size4000.eff>>\% of the oracle), with 16{,}000 fields <<size16000.N>> (<<size16000.eff>>\%). False certificates occurred in <<size4000.false>>, <<size8000.false>> and <<size16000.false>> of <<size.R>> surveys at 4{,}000, 8{,}000 and 16{,}000 fields. Without the gate the counts were <<size4000.nofalse>>, <<size8000.nofalse>> and <<size16000.nofalse>>, and the nitrogen released at 4{,}000 fields was <<size4000.noN>>~kg/ha. The gate therefore helps most in small surveys, where fields at the needed rates are scarce. A small survey mainly costs nitrogen savings. It does not remove the risk of a large single error: the worst certified class at 4{,}000 fields lost <<size4000.worst>>\%.
+Fig.~\ref{fig:size}(a) shows how the released nitrogen grows with the survey. With 4{,}000 fields CRISP-N released <<size4000.N>>~kg/ha (<<size4000.eff>>\% of the oracle), with 16{,}000 fields <<size16000.N>> (<<size16000.eff>>\%). False certificates occurred in <<size4000.false>>, <<size8000.false>> and <<size16000.false>> of <<size.R>> surveys at 4{,}000, 8{,}000 and 16{,}000 fields. Without the gate the counts were <<size4000.nofalse>>, <<size8000.nofalse>> and <<size16000.nofalse>>, and the nitrogen released at 4{,}000 fields was <<size4000.noN>>~kg/ha. The gate therefore costs most in small surveys, where fields at the needed rates are scarce. A small survey mainly costs nitrogen savings. It does not remove the risk of a large single error: the worst certified class at 4{,}000 fields lost <<size4000.worst>>\%.
 
 \begin{table}[t]
 \centering
@@ -261,7 +261,7 @@ What worked was local data. With 2{,}000 labelled fields from the new region we 
 
 \textbf{The tolerance is agronomic, not economic.} A 5\% loss can cost a farmer more than the saved nitrogen is worth. With illustrative prices of INR~28 per kg of nitrogen and INR~23{,}000 per tonne of paddy, the nitrogen released in Table~\ref{tab:main} is worth about INR~<<econ.save>>/ha and the mean yield loss about INR~<<econ.loss>>/ha. The benefits of lower use are largely public, through smaller subsidies and less pollution. With the guard ($k=2$) the figures become about INR~<<econ.save2>> and INR~<<econ.loss2>>/ha. Advice aimed at farmers' income needs a stricter tolerance or a payment. <<tol.text>>
 
-\textbf{Remaining assumptions.} The bounds are asymptotic and rely on (A1)--(A3). The overlap gate removes the weak spot at deep cuts that we saw in development, but it does so by refusing, and a different survey design could expose another one. The guard of Section~\ref{sec:guard} requires a judgement about how large hidden bias could be, and no data set supplies that number. Classes come from a single random split, so another split can give different, equally valid classes.
+\textbf{Remaining assumptions.} The bounds are asymptotic and rely on (A1)--(A3). The overlap gate reduces the weak spot at deep cuts that we saw in development, but it does so by refusing, and a different survey design could expose another one. The guard of Section~\ref{sec:guard} requires a judgement about how large hidden bias could be, and no data set supplies that number. Classes come from a single random split, so another split can give different, equally valid classes.
 
 \section{Conclusion}
 CRISP-N turns a farm survey into a short table of nitrogen cuts and controls the probability that anything in the table is wrong. On <<main.R>> new synthetic surveys it kept that probability within its budget and released <<seq.eff>>\% of the nitrogen an oracle could, while a blanket cut, recommendations read from point estimates and recommendations from yield predictions were wrong somewhere in most surveys. Two limits remain. Hidden confounding that masks the benefit of nitrogen breaks the guarantee, and a guard calibrated on recorded drivers protects only against moderate amounts of it and halves the nitrogen released. Certificates also do not transfer to a region without a local sample. Both limits should be stated with any certificate that is issued.
