@@ -36,7 +36,7 @@ export function Header({
               </Chip>
               <Chip>{p.rows.toLocaleString()} fields</Chip>
               <Chip>{pct(1 - c.alpha, 0)} confidence</Chip>
-              <Chip>{c.union_bound_tests} simultaneous tests</Chip>
+              <Chip>{c.union_bound_tests} tests</Chip>
               <Chip>runs in your browser</Chip>
             </>
           ) : (

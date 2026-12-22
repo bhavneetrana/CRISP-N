@@ -57,7 +57,10 @@ Cite the dataset and the paper, not this repository:
 > production across South Asia. *Nature Sustainability*.
 > <https://www.nature.com/articles/s41893-024-01496-3>
 
-## Fallback — the semi-synthetic benchmark
+## Fallback — the first version's semi-synthetic benchmark
+
+> The current evaluation uses the fully synthetic generator in `src/crispn/data/stress.py`, which needs no survey file.
+
 
 With `data/raw/` empty, CRISP-N generates a calibrated benchmark instead
 (`src/crispn/data/synthetic.py`). This is **not** a stand-in for real data, and

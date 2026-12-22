@@ -1,3 +1,7 @@
+> **Superseded.** This folder holds the first version's reference run. Its numbers
+> are not the current results. The current results are in `results/replicates/`
+> and `docs/RESULTS.md`.
+
 # Reference run
 
 A complete pipeline run, committed so the numbers in `docs/RESULTS.md` and the

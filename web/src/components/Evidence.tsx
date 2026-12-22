@@ -10,16 +10,15 @@ import { Card, Stat } from "./ui";
  * under a heading that announced the 31,483-field reference run. The panel now
  * compares the two and says so rather than mislabelling the numbers.
  */
-const REFERENCE = { rows: 31483, tests: 30, tolerance: 0.05, alpha: 0.1 };
+const REFERENCE = { rows: 31483, tests: 30, tolerance: 0.05, alpha: 0.1, sims: 100 };
 
 /** Measured on the benchmark, the only setting where the truth is known. */
 const VALIDATION = [
-  { label: "Fields certified", value: "81.7%", note: "mean cut 16.1%, releasing 23.5 kg N/ha", tone: "good" as const },
-  { label: "Class coverage", value: "100%", note: "against a 90% target — conservative, as theory predicts" },
-  { label: "False certification", value: "8.3%", note: "class level, against a 10% budget" },
-  { label: "Over-issued vs oracle", value: "9.1%", note: "just inside the error budget" },
-  { label: "Individual vs class bound", value: "8.7–18.2×", note: "why certification is per class, not per field", tone: "bad" as const },
-  { label: "vs a blanket 25% cut", value: "26.6% → 8.9%", note: "share of fields losing more than 5% yield", tone: "good" as const },
+  { label: "False certificates", value: "0 of 100", note: "surveys with any false certificate; point estimate: 56 of 100", tone: "good" as const },
+  { label: "N released", value: "40.6 kg/ha", note: "oracle 51.0; blanket 25% cut 35.2" },
+  { label: "Fields losing >5%", value: "14.9%", note: "inside certified classes; blanket 25% cut: 17.1%", tone: "good" as const },
+  { label: "Without overlap gate", value: "2 of 100", note: "false certificates, all at 40 to 50% cuts" },
+  { label: "Hidden confounding", value: "28 of 30", note: "false certificates when a hidden driver lowers N where fields respond more", tone: "bad" as const },
 ];
 
 export function EvidencePanel({ model }: { model: WebModel }) {
@@ -30,9 +29,16 @@ export function EvidencePanel({ model }: { model: WebModel }) {
 
   return (
     <div className="space-y-5">
+      <p className="rounded-xl border border-warn/40 bg-warn/10 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-warn">
+        <strong>This demo runs the first version of the certifier.</strong> The current
+        method adds an ordered test, an overlap gate and an optional guard against hidden
+        confounding. The figures below come from the current method on {REFERENCE.sims} simulated
+        surveys; they do not describe the demo model. See docs/RESULTS.md.
+      </p>
+
       <Card
         title="How it was validated"
-        hint={`Measured on the committed reference run: ${REFERENCE.rows.toLocaleString()} fields across 6 regions, tolerance ${(100 * REFERENCE.tolerance).toFixed(0)}%, ${(100 * (1 - REFERENCE.alpha)).toFixed(0)}% confidence simultaneous across ${REFERENCE.tests} tests.`}
+        hint={`Measured on ${REFERENCE.sims} new simulated surveys of ${REFERENCE.rows.toLocaleString()} fields, tolerance ${(100 * REFERENCE.tolerance).toFixed(0)}%, error budget ${(100 * REFERENCE.alpha).toFixed(0)}% per survey.`}
       >
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {VALIDATION.map((v) => (
@@ -53,7 +59,7 @@ export function EvidencePanel({ model }: { model: WebModel }) {
       <Card title="What this model is">
         <dl className="grid grid-cols-1 gap-x-6 gap-y-2 text-[13px] sm:grid-cols-2">
           {[
-            ["Data source", p.data_source === "synthetic" ? "semi-synthetic benchmark" : "survey data"],
+            ["Data source", p.data_source === "synthetic" ? "simulated benchmark" : "survey data"],
             ["Fields", p.rows.toLocaleString()],
             ["Regions", p.regions.join(", ")],
             ["Learner", p.learner],

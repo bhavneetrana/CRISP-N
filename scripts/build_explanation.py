@@ -4,7 +4,7 @@
 
 A short document for explaining the project to someone who has not seen it:
 what it does, how it works, what it measured, and what is new about it. It is
-deliberately shorter than docs/CRISP-N_Project_Report.pdf and carries no method
+deliberately shorter than docs/v1/CRISP-N_Project_Report.pdf and carries no method
 detail; anything a reader would have to look up goes in the report instead.
 """
 from pathlib import Path
@@ -28,7 +28,7 @@ from reportlab.platypus import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "docs" / "CRISP-N_Project_Explanation.pdf"
+OUT = ROOT / "docs" / "v1" / "CRISP-N_Project_Explanation.pdf"
 
 NAVY = colors.HexColor("#1f4e79")
 INK = colors.HexColor("#1b2733")

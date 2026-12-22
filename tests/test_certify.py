@@ -214,7 +214,7 @@ def test_withholding_measurements_does_not_shrink_the_certificate(fitted):
     information can therefore yield a larger permitted cut.
 
     That is a perverse incentive and a known limitation rather than a feature,
-    documented in docs/RESULTS.md. The test exists so the direction cannot
+    documented in docs/v1/RESULTS.md. The test exists so the direction cannot
     change silently: if a future version removes the incentive, this test fails
     and the copy and the docs must be revisited.
     """
@@ -236,5 +236,5 @@ def test_withholding_measurements_does_not_shrink_the_certificate(fitted):
     assert shallower > deeper, (
         f"direction changed: detail made the cut deeper {deeper:.1%} of the time "
         f"and shallower {shallower:.1%}. If this is now a genuine improvement, "
-        "update docs/RESULTS.md and the interface copy to match."
+        "update docs/v1/RESULTS.md and the interface copy to match."
     )

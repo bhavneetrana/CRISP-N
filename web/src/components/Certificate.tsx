@@ -112,7 +112,7 @@ export function CertificatePanel({
 
       <Card
         title="Dose ladder"
-        hint="Each rung is tested at a Bonferroni-corrected level, so the whole ladder holds simultaneously. Bounds are forced to increase with dose, which is why the certified set is a prefix."
+        hint="Each rung is tested at a Bonferroni-corrected level in this demo. Bounds are forced to increase with dose, which is why the certified set is a prefix."
         className="!p-0 !border-0 !bg-transparent"
       >
         <DoseLadder cert={cert} />
